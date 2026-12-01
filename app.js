@@ -1600,6 +1600,8 @@ function render() {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 
+  paintGalaAlert(route);
+
   if (route.static) { route.view(state.data, route.arg); return; }
 
   if (state.data) {
@@ -1626,6 +1628,155 @@ function readCache() {
 function writeCache(data) {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* spazio pieno o modalita' privata */ }
 }
+
+// =====================================================================
+// Alert Galà: banner rosso fino al 23/12 e popup "sei sicuro?" sulla X
+// Non si salva niente: a ogni apertura dell'app il banner ricompare.
+// =====================================================================
+
+const GALA_AT = new Date(2026, 11, 23, 20, 0);   // 23 dicembre, ore 20:00
+const GALA_END = new Date(2026, 11, 24, 1, 0);   // sparisce all'1:00 del 24
+const GALA_ICS = 'gala/gala-misha-23-dicembre.ics';
+const GALA_GCAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+  + '&text=' + encodeURIComponent('GRAN GALÀ DEI REMBRANDTS @ MISHA')
+  + '&dates=20261223T190000Z/20261224T000000Z'
+  + '&location=MISHA'
+  + '&details=' + encodeURIComponent('Cena di Natale + Gran Galà MXLV 2026. Dalle 20:00. Non si manca.');
+const $galaAlert = document.getElementById('gala-alert');
+let galaDismissed = false;
+let galaHiddenAt = 0;
+
+function galaWhen() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((new Date(2026, 11, 23) - today) / 86400000);
+  if (days <= 0) return 'È STASERA';
+  if (days === 1) return 'È DOMANI';
+  return `MANCANO ${days} GIORNI`;
+}
+
+function paintGalaAlert(route) {
+  if (!$galaAlert) return;
+  const off = galaDismissed || new Date() >= GALA_END || route.name === 'gala' || route.name === 'telecomando';
+  if (off) { $galaAlert.innerHTML = ''; return; }
+  const full = route.name === 'mercoledi';
+  $galaAlert.innerHTML = `
+  <section class="ga ${full ? 'ga-full' : 'ga-mini'}" role="alert">
+    <button class="ga-x" type="button" aria-label="Chiudi l'avviso">✕</button>
+    <div class="ga-head"><span class="ga-siren" aria-hidden="true"></span>ALLARME GALÀ · ${galaWhen()}</div>
+    ${full ? `
+    <h2 class="ga-title">23 DICEMBRE<br>ORE 20:00<br>@ MISHA</h2>
+    <p class="ga-text">Cena di Natale + Gran Galà dei Rembrandts. Tieniti libero. Non è un mercoledì qualsiasi: è IL mercoledì.</p>
+    <div class="ga-actions">
+      <a class="ga-cal" href="${GALA_ICS}">Segnalo in calendario</a>
+      <a class="ga-gcal" href="${GALA_GCAL}" target="_blank" rel="noopener">Google Calendar</a>
+    </div>` : `
+    <a class="ga-line" href="#mercoledi">23/12 ore 20:00 @ MISHA · tieniti libero</a>`}
+  </section>`;
+  $galaAlert.querySelector('.ga-x').addEventListener('click', openGalaPopup);
+}
+
+function galaBuzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* niente */ } }
+
+function openGalaPopup() {
+  galaBuzz([120, 60, 120, 60, 240]);
+  const box = document.createElement('div');
+  box.className = 'ga-modal';
+  box.innerHTML = `
+  <div class="ga-card" role="alertdialog" aria-modal="true" aria-labelledby="ga-q">
+    <div class="ga-head"><span class="ga-siren" aria-hidden="true"></span>ALT</div>
+    <div class="ga-body"></div>
+  </div>`;
+  document.body.appendChild(box);
+  document.body.classList.add('ga-lock');
+  const card = box.querySelector('.ga-card');
+  const body = box.querySelector('.ga-body');
+  const close = () => { box.remove(); document.body.classList.remove('ga-lock'); };
+  const shake = () => { card.classList.remove('ga-shake'); void card.offsetWidth; card.classList.add('ga-shake'); galaBuzz([200, 80, 200]); };
+
+  // 1) Sei sicuro? Il "Sì" scappa tre volte prima di farsi premere
+  const step1 = () => {
+    body.innerHTML = `
+      <h2 id="ga-q" class="ga-q">Ehi. Dove cazzo vai?</h2>
+      <p class="ga-text">Sei sicuro di aver capito? Guarda che non è che chiudi questo avviso con la X e ti passa la paura.</p>
+      <p class="ga-taunt" aria-live="polite"></p>
+      <div class="ga-arena">
+        <button type="button" class="ga-yes">Sì, ho capito</button>
+        <button type="button" class="ga-no">No, scusa</button>
+      </div>`;
+    const yes = body.querySelector('.ga-yes');
+    const arena = body.querySelector('.ga-arena');
+    const taunt = body.querySelector('.ga-taunt');
+    const TAUNTS = ['Troppo lento.', 'Ritenta, campione.', 'Va bene, va bene. Premilo.'];
+    let escapes = 0;
+    const flee = (e) => {
+      if (escapes >= 3) return;
+      e.preventDefault();
+      const a = arena.getBoundingClientRect();
+      const b = yes.getBoundingClientRect();
+      const maxX = Math.max(0, a.width - b.width);
+      const maxY = Math.max(0, a.height - b.height);
+      const cur = { x: b.left - a.left, y: b.top - a.top };
+      let x, y, n = 0;
+      do { x = Math.random() * maxX; y = Math.random() * maxY; n++; }
+      while (n < 20 && Math.hypot(x - cur.x, y - cur.y) < Math.min(maxX, 140));
+      yes.classList.add('ga-run');
+      yes.style.left = `${x}px`;
+      yes.style.top = `${y}px`;
+      taunt.textContent = TAUNTS[escapes];
+      escapes++;
+      galaBuzz(40);
+    };
+    yes.addEventListener('pointerdown', flee);
+    yes.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') flee(e); });
+    yes.addEventListener('click', (e) => { if (escapes < 3) { e.preventDefault(); return; } step2(); });
+    body.querySelector('.ga-no').addEventListener('click', () => {
+      close();
+      const s = $galaAlert.querySelector('.ga');
+      if (s) { s.classList.remove('ga-shake'); void s.offsetWidth; s.classList.add('ga-shake'); }
+    });
+  };
+
+  // 2) Quiz: se sbagli torni al banner, se indovini si chiude (fino alla prossima apertura)
+  const step2 = () => {
+    const opts = ['22 dicembre', '23 dicembre', '24 dicembre'].sort(() => Math.random() - 0.5);
+    body.innerHTML = `
+      <h2 id="ga-q" class="ga-q">Allora dimmi: quando è il Galà?</h2>
+      <p class="ga-text">Una risposta. Senza guardare.</p>
+      <div class="ga-quiz">${opts.map((o) => `<button type="button" data-a="${o}">${o}</button>`).join('')}</div>`;
+    body.querySelectorAll('.ga-quiz button').forEach((btn) => btn.addEventListener('click', () => {
+      if (btn.dataset.a === '23 dicembre') {
+        body.innerHTML = `
+          <h2 id="ga-q" class="ga-q ga-ok">Ok. Ti credo.</h2>
+          <p class="ga-text">Per stavolta. 23 dicembre, ore 20:00, al MISHA. Se non ti presenti ti veniamo a prendere.</p>
+          <div class="ga-actions"><button type="button" class="ga-done">Ricevuto</button></div>`;
+        body.querySelector('.ga-done').addEventListener('click', () => {
+          close();
+          galaDismissed = true;
+          $galaAlert.innerHTML = '';
+        });
+      } else {
+        shake();
+        body.innerHTML = `
+          <h2 id="ga-q" class="ga-q">${btn.dataset.a.slice(0, 2)}?! MA SEI SERIO?</h2>
+          <p class="ga-text">Ecco perché esiste questo avviso. Torna su e rileggi. Lentamente.</p>
+          <div class="ga-actions"><button type="button" class="ga-done">Scusa, rileggo</button></div>`;
+        body.querySelector('.ga-done').addEventListener('click', close);
+      }
+    }));
+  };
+
+  step1();
+}
+
+// Se l'app torna in primo piano dopo un po' (10 minuti) conta come una nuova apertura
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { galaHiddenAt = Date.now(); return; }
+  if (galaDismissed && galaHiddenAt && Date.now() - galaHiddenAt > 10 * 60 * 1000) {
+    galaDismissed = false;
+    paintGalaAlert(currentRoute());
+  }
+});
 
 let loading = false;
 // =====================================================================

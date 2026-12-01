@@ -1698,7 +1698,7 @@ function openGalaPopup() {
   const step1 = () => {
     body.innerHTML = `
       <h2 id="ga-q" class="ga-q">Ehi. Dove cazzo vai?</h2>
-      <p class="ga-text">Sei sicuro di aver capito? Guarda che non è che chiudi questo avviso con la X e ti passa la paura.</p>
+      <p class="ga-text">Sei sicuro di aver capito?</p>
       <p class="ga-taunt" aria-live="polite"></p>
       <div class="ga-arena">
         <button type="button" class="ga-yes">Sì, ho capito</button>

@@ -1637,11 +1637,6 @@ function writeCache(data) {
 const GALA_AT = new Date(2026, 11, 23, 20, 0);   // 23 dicembre, ore 20:00
 const GALA_END = new Date(2026, 11, 24, 1, 0);   // sparisce all'1:00 del 24
 const GALA_ICS = 'gala/gala-misha-23-dicembre.ics';
-const GALA_GCAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
-  + '&text=' + encodeURIComponent('GRAN GALÀ DEI REMBRANDTS @ MISHA')
-  + '&dates=20261223T190000Z/20261224T000000Z'
-  + '&location=MISHA'
-  + '&details=' + encodeURIComponent('Cena di Natale + Gran Galà MXLV 2026. Dalle 20:00. Non si manca.');
 const $galaAlert = document.getElementById('gala-alert');
 let galaDismissed = false;
 let galaHiddenAt = 0;
@@ -1669,7 +1664,6 @@ function paintGalaAlert(route) {
     <p class="ga-text">Cena di Natale + Gran Galà dei Rembrandts. Tieniti libero. Non è un mercoledì qualsiasi: è IL mercoledì.</p>
     <div class="ga-actions">
       <a class="ga-cal" href="${GALA_ICS}">Segnalo in calendario</a>
-      <a class="ga-gcal" href="${GALA_GCAL}" target="_blank" rel="noopener">Google Calendar</a>
     </div>` : `
     <a class="ga-line" href="#mercoledi">23/12 ore 20:00 @ MISHA · tieniti libero</a>`}
   </section>`;

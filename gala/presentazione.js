@@ -117,10 +117,6 @@
     { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, con un piccolo bonus in classifica', 'Sì, ma solo per un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
 
     // Atto 5 - Rembrandt Awards
-    { id: 'davide', title: 'Passaggio a Davide', kind: 'handoff', render: () => `<div class="inner">
-      <div class="face">${avatar('Davide Molinaro')}</div>
-      <h2>${E('davide.riga1', 'Signore e signori,')}<br><span data-edit="davide.nome">Davide Molinaro</span></h2>
-    </div>` },
     { id: 'atto5', title: 'Atto 5 - Rembrandt Awards', kind: 'divider', render: divider('atto5', 'Atto 5', 'Rembrandt Awards') },
     FIN.awards('awards1', 'Rembrandt Awards', 'Rembrandt Awards · senza premio', [
       { c: 'Sesso con ragazza morta' },

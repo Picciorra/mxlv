@@ -125,7 +125,7 @@
       { c: 'Puttaniere dell\'anno', w: 'Molina' },
       { c: 'Violento dell\'anno', w: 'Cobra, Flep, Male' },
       { c: 'Stupratore dell\'anno', w: 'Slanzi' },
-      { c: 'Il Blackatore dell\'anno', w: 'Il malato di Valencia' }
+      { c: 'Il Blackatore dell\'anno', w: 'Il malato di Valencia', img: 'gala/media/malato-valencia.jpg' }
     ]),
     { id: 'frociata', title: 'Award da votare: Top frociata', kind: 'poll', people: true, poll: { q: 'Top frociata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '🏳️‍🌈' } },
     FIN.awards('awards2', 'Rembrandt Awards', 'Rembrandt Awards · con premio', [

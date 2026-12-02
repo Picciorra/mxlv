@@ -240,3 +240,40 @@ body.awake .hud { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Brindisi: i bicchieri che si toccano */
+.cover .cheers { position: absolute; right: 150px; top: 110px; display: flex; gap: 10px; font-size: 170px; line-height: 1; }
+.cover .cheers span { display: inline-block; }
+.slide.in .cheers span:first-child { animation: clinkL 2.6s ease-in-out infinite; }
+.slide.in .cheers span:last-child { animation: clinkR 2.6s ease-in-out infinite; }
+.slide.in .cheers span:nth-child(2) { animation: pop2 2.6s ease-in-out infinite; }
+@keyframes clinkL { 0%, 60%, 100% { transform: rotate(0) translateX(0); } 75% { transform: rotate(14deg) translateX(40px); } }
+@keyframes clinkR { 0%, 60%, 100% { transform: scaleX(-1) rotate(0) translateX(0); } 75% { transform: scaleX(-1) rotate(14deg) translateX(40px); } }
+@keyframes pop2 { 0%, 70%, 100% { transform: translateY(0) scale(1); } 80% { transform: translateY(-30px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .cheers span { animation: none !important; } }
+
+/* Votazioni: etichetta, contesto e conseguenze sotto la domanda */
+.q-block { display: flex; flex-direction: column; gap: 18px; }
+.q-tag { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 28px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.q-e { font-size: 52px; letter-spacing: 0; }
+.q-ctx { margin: 0; font-size: 36px; line-height: 1.3; color: var(--muted); max-width: 1500px; }
+.q-cons { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; flex-wrap: wrap; }
+.q-cons li { padding: 14px 26px; border-radius: 16px; background: rgba(255,107,107,.12); color: #FF8F8F; font-size: 32px; font-weight: 600; }
+.q-cons li::before { content: "⚠️ "; }
+.vote .inner.has-cons .question { font-size: 84px; }
+
+/* Verdetti: verde se va bene, rosso se va male */
+.verdict-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-self: center; }
+.verdict-opts .opt { height: 200px; justify-content: center; }
+.verdict-opts .opt .lbl { flex: none; font-size: 72px; }
+.vote.verdict-bad .opt.winner { box-shadow: 0 0 0 4px #FF6B6B, 0 0 90px rgba(255,107,107,.35); animation: shake .5s ease 1; }
+.vote.verdict-bad .opt.winner .bar { background: #FF6B6B; }
+.vote.verdict-bad .opt.winner .lbl, .vote.verdict-bad .opt.winner .num, .vote.verdict-bad .opt.winner .pct { color: #1a0505; }
+.vote.verdict-bad .opt.winner .win-badge { background: #1a0505; color: #FF8F8F; }
+@keyframes shake { 0%, 100% { transform: translateX(0) scale(1.04); } 20% { transform: translateX(-18px) scale(1.04); } 40% { transform: translateX(16px) scale(1.04); } 60% { transform: translateX(-10px) scale(1.04); } 80% { transform: translateX(6px) scale(1.04); } }
+
+.vote .inner:has(.q-ctx) { gap: 26px; }
+.vote .inner:has(.q-ctx) .question { font-size: 76px; }
+.vote .inner:has(.q-ctx) .opt { height: 92px; }
+.vote .inner:has(.q-ctx) .opts { gap: 16px; }
+.vote .inner:has(.q-ctx) .opt .lbl { font-size: 40px; }

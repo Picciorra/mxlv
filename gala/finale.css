@@ -1,0 +1,90 @@
+/* Gran Galà MXLV: Atti 5, 6 e 7. Palco 1920x1080. */
+.aw, .rap, .prem, .fio { position: absolute; inset: 0; }
+.aw-head { position: absolute; left: 100px; top: 64px; display: flex; flex-direction: column; gap: 10px; }
+.aw-head h2 { margin: 0; font-weight: 700; font-size: 92px; line-height: .95; letter-spacing: -.05em; }
+
+/* ---------- Rembrandt Awards ---------- */
+.aw-stage { position: absolute; left: 100px; right: 100px; top: 250px; bottom: 210px; }
+.aw-intro { position: absolute; inset: 0; display: grid; place-items: center; font-size: 300px; transition: opacity .5s ease, transform .6s ease; animation: float 3s ease-in-out infinite; }
+.aw-intro.gone { opacity: 0; transform: scale(.6); }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -18px; } }
+.aw-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; border-radius: 40px; background: var(--surface); border: 2px solid var(--line); opacity: 0; transform: translateY(40px) scale(.96); pointer-events: none; transition: opacity .6s ease, transform .8s cubic-bezier(.2,1.2,.4,1), border-color .6s ease, box-shadow .6s ease; }
+.aw-card.on { opacity: 1; transform: none; }
+.aw-card.open { border-color: rgba(198,242,78,.5); box-shadow: 0 0 120px rgba(198,242,78,.15); }
+.aw-num { display: flex; align-items: center; gap: 24px; font-weight: 600; font-size: 26px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.aw-prize { padding: 8px 18px 6px; border-radius: 12px; background: rgba(232,193,90,.16); color: #E8C15A; letter-spacing: .08em; }
+.aw-cat { margin: 0; font-weight: 700; font-size: 120px; line-height: .95; letter-spacing: -.05em; max-width: 1500px; text-wrap: balance; }
+.aw-env { position: relative; height: 150px; display: grid; place-items: center; min-width: 900px; }
+.aw-q { font-size: 40px; font-style: italic; color: var(--muted); transition: opacity .4s ease; }
+.aw-win { position: absolute; font-weight: 800; font-size: 130px; letter-spacing: -.05em; color: var(--accent); opacity: 0; transform: scale(.4) rotate(-6deg); transition: opacity .4s ease, transform .9s cubic-bezier(.2,1.6,.4,1); }
+.aw-card.on .aw-q { animation: pulse 1s ease-in-out infinite; }
+.aw-card.open .aw-q { opacity: 0; animation: none; }
+.aw-card.open .aw-win { opacity: 1; transform: none; }
+@keyframes pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.aw-strip { position: absolute; left: 100px; right: 100px; bottom: 70px; display: flex; gap: 14px; flex-wrap: wrap; }
+.aw-chip { display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; background: var(--surface); opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .6s ease; }
+.aw-chip.show { opacity: 1; transform: none; }
+.aw-chip span { font-size: 18px; color: var(--muted); }
+.aw-chip b { font-size: 26px; color: var(--accent); }
+
+/* ---------- Manu Rap ---------- */
+.rap-cloud { position: absolute; inset: 220px 80px 160px; }
+.rw { position: absolute; left: var(--x); top: var(--y); font-weight: 700; font-size: calc(46px * var(--s)); letter-spacing: -.03em; color: var(--text-2); white-space: nowrap; animation: drift 5s ease-in-out var(--d) infinite; transition: opacity .5s ease, color .5s ease; }
+.rw.used { opacity: .25; }
+.rap.focus .rw { opacity: .12; }
+.rw.on { color: var(--accent); }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(14px, -16px) rotate(2deg); } }
+.rap-big { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-weight: 800; font-size: 260px; letter-spacing: -.06em; color: var(--accent); text-shadow: 0 0 80px rgba(198,242,78,.35); pointer-events: none; }
+.rap-big.pop { animation: rapPop .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes rapPop { from { opacity: 0; transform: scale(.3) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.rap-foot, .prem-foot { position: absolute; right: 100px; top: 80px; }
+
+/* Pulsante audio */
+.jingle { display: inline-flex; align-items: center; gap: 18px; padding: 18px 30px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 28px; font-weight: 600; cursor: pointer; }
+.jingle .jg-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 22px; }
+.jingle .jg-s { font-size: 20px; color: var(--faint); font-weight: 500; }
+.jingle.missing .jg-ic { background: var(--surface-2); color: var(--muted); }
+.jingle.on { border-color: var(--accent); box-shadow: 0 0 40px rgba(198,242,78,.25); }
+
+/* ---------- Premiazione ---------- */
+.prem-ladder { position: absolute; left: 100px; top: 260px; bottom: 80px; width: 330px; display: flex; flex-direction: column; gap: 8px; }
+.pl { flex: 1; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-radius: 16px; background: var(--surface); opacity: .25; transition: opacity .5s ease, background .5s ease; }
+.pl b { width: 54px; font-size: 30px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pl-f { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: var(--surface-2); visibility: hidden; }
+.pl-f img, .pl-f .initials { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 16px; font-weight: 600; }
+.pl-n { font-size: 28px; font-weight: 600; visibility: hidden; }
+.pl.show { opacity: 1; }
+.pl.show .pl-f, .pl.show .pl-n { visibility: visible; }
+.pl.z-flop.show { background: rgba(255,107,107,.14); }
+.pl.z-podio.show { background: rgba(198,242,78,.12); }
+.prem-stage { position: absolute; left: 500px; right: 100px; top: 250px; bottom: 80px; }
+.prem-zone { position: absolute; left: 0; right: 0; top: -10px; text-align: center; font-weight: 600; font-size: 30px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); opacity: 0; transition: opacity .5s ease; }
+.prem-zone.show { opacity: 1; }
+.pc { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .5s ease, transform .8s cubic-bezier(.2,1.3,.4,1); }
+.pc.on { opacity: 1; transform: none; }
+.pc-pos { font-weight: 800; font-size: 150px; line-height: .85; letter-spacing: -.06em; }
+.pc.z-flop .pc-pos { color: #FF6B6B; }
+.pc.z-podio .pc-pos { color: var(--accent); }
+.pc-face { width: 240px; height: 240px; border-radius: 50%; overflow: hidden; background: var(--surface-2); border: 6px solid var(--line); }
+.pc.z-podio .pc-face { border-color: var(--accent); box-shadow: 0 0 80px rgba(198,242,78,.3); }
+.pc.z-flop .pc-face { border-color: #FF6B6B; }
+.pc-face img, .pc-face .initials { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 80px; font-weight: 700; }
+.pc-name { font-weight: 700; font-size: 72px; letter-spacing: -.04em; }
+.pc-items { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; max-width: 1250px; }
+.pci { display: flex; align-items: center; gap: 14px; padding: 16px 26px; border-radius: 18px; background: var(--surface); opacity: 0; transform: translateY(24px); }
+.pc.on .pci { animation: pciIn .6s cubic-bezier(.2,1.3,.4,1) var(--dl) both; }
+@keyframes pciIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.pci-e { font-size: 44px; }
+.pci-t { font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.pci.pen .pci-t { color: #FF8F8F; }
+.pci.pre .pci-t { color: var(--accent); }
+.pci-l { font-size: 32px; font-weight: 600; }
+
+/* ---------- Fioretti ---------- */
+.fio { display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 0 160px; }
+.fio-ic { font-size: 150px; line-height: 1; }
+.fio h2 { margin: 0; font-weight: 700; font-size: 150px; line-height: .92; letter-spacing: -.055em; }
+.fio p { margin: 0; font-size: 46px; line-height: 1.3; color: var(--muted); }
+.fio-btn { margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) { .rw, .aw-intro, .aw-card.on .aw-q { animation: none; } }

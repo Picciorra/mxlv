@@ -8,6 +8,8 @@
   // ---------------------------------------------------------------
   const jingles = (() => {
     const urls = {}; const players = {};
+    // Canzoni nostre (Suno): stanno nel repo e partono senza sceglierle
+    const BUNDLED = { regolamento: 'gala/media/mercoledi-nessuno-scherza.mp3' };
     const db = () => new Promise((ok, ko) => {
       try {
         const r = indexedDB.open('gala-audio', 1);
@@ -19,7 +21,7 @@
     async function load(key) {
       if (urls[key]) return urls[key];
       try { const blob = await tx('readonly', (s) => s.get(key)); if (blob) urls[key] = URL.createObjectURL(blob); } catch (e) { /* niente */ }
-      return urls[key] || null;
+      return urls[key] || BUNDLED[key] || null;
     }
     function pick(key) {
       return new Promise((ok) => {
@@ -79,6 +81,8 @@
     if (e.key.toLowerCase() !== 'm' || (e.target && (e.target.isContentEditable || (e.target.closest && e.target.closest('input, select'))))) return;
     const b = document.querySelector('.slide.in [data-jingle]'); if (b) b.click();
   });
+
+  window.GALA_AUDIO = { btn: audioBtn, bind: bindAudio };
 
   window.GALA_FINALE = ({ E, esc, avatar }) => {
     const first = (n) => n.split(' ')[0];

@@ -31,9 +31,10 @@
   // Ogni testo con data-edit="slide.campo" si può riscrivere dalla modalità modifica.
   const E = (id, html, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-edit="${id}">${html}</${tag}>`;
 
-    const cover = (id) => () => `<div class="glow" aria-hidden="true"></div>
+    const cover = (id, eyebrow = 'Rembrandts presents', extra = '') => () => `<div class="glow" aria-hidden="true"></div>
     <div class="inner">
-      ${E(id + '.eyebrow', 'I Rembrandts presentano', 'div', 'eyebrow')}
+      ${extra}
+      ${E(id + '.eyebrow', eyebrow, 'div', 'eyebrow')}
       <div>
         <h1>${E(id + '.titolo', 'Gran Galà')}<span class="l2" data-edit="${id}.titolo2">MXLV 2026</span></h1>
         <div class="sub">${E(id + '.sub1', 'Mercoledì x la Vita')}<span class="dot" aria-hidden="true"></span>${E(id + '.sub2', '23 dicembre 2026')}</div>
@@ -52,11 +53,22 @@
   const video = (src, label) => () => `<video src="${src}" playsinline preload="auto"></video>
     <div class="missing" hidden><b>${esc(label)}</b><span>Manca il file video: va caricato in <code>${esc(src)}</code></span></div>`;
 
+  // Verdetto a voce (chi risponde non è nell'app): clic o tasto S = Sì, tasto N = No.
+  const verdict = (id, eyebrow, q, sub, opts) => () => `<div class="inner">
+      <div class="vote-head"><span class="live"><span class="ldot" aria-hidden="true"></span><span class="live-txt">${esc(sub)}</span></span></div>
+      <div class="q-block">${E(id + '.eyebrow', esc(eyebrow), 'div', 'q-tag')}${E(id + '.domanda', esc(q), 'h2', 'question')}</div>
+      <div class="opts verdict-opts">${opts.map((o, i) => `<div class="opt" data-i="${i}"><div class="bar"></div><span class="lbl">${esc(o)}</span><span class="win-badge">${i === 0 ? 'Benvenuto' : 'Niente da fare'}</span></div>`).join('')}</div>
+      <div class="vote-foot"><div></div><div class="vote-note"></div></div>
+    </div>
+    <canvas class="fx" width="1920" height="1080" aria-hidden="true"></canvas>`;
+
+  const FIN = window.GALA_FINALE({ E, esc, avatar });
+
   const SLIDES = [
     // Atto 1 - Apertura
     { id: 'copertina', title: 'Copertina', kind: 'cover', render: cover('copertina') },
     { id: 'inno', title: 'Inno ufficiale', kind: 'video', black: true, video: true, render: video('gala/media/inno.mp4', 'Inno ufficiale') },
-    { id: 'brindisi', title: 'Brindisi ai Rembrandts', kind: 'cover', render: cover('brindisi') },
+    { id: 'brindisi', title: 'Brindisi ai Rembrandts', kind: 'cover', render: cover('brindisi', 'Brindisi ai Rembrandts', '<div class="cheers" aria-hidden="true"><span>🥂</span><span>🍾</span><span>🥂</span></div>') },
 
     // Atto 2 - La stagione
     { id: 'atto2', title: 'Atto 2 - La stagione', kind: 'divider', render: divider('atto2', 'Atto 2', 'La stagione') },
@@ -64,7 +76,7 @@
 
     // Atto 3 - Oscar
     { id: 'atto3', title: 'Atto 3 - Oscar del Mercoledì', kind: 'divider', render: divider('atto3', 'Atto 3', 'Oscar del Mercoledì') },
-    { id: 'oscar', title: 'Oscar', kind: 'todo', render: todo('oscar', 'Oscar del Mercoledì', 'Gli Oscar', 'Pifferaio Magico, Frequent Flyer, Club degli Assenti, Serate Intime, Inseparabili, Sconosciuti, Undicesimo Uomo, più un Oscar nuovo al posto del Game Master.') },
+    { id: 'oscar', title: 'Oscar', kind: 'todo', render: todo('oscar', 'Oscar del Mercoledì', 'Gli Oscar', 'Senza premi. Pifferaio Magico, Frequent Flyer, Club degli Assenti, Serate Intime, Inseparabili, Sconosciuti, Undicesimo Uomo, più un Oscar nuovo al posto del Game Master.') },
 
     // Atto 4 - L'app
     { id: 'novita', title: 'La grande novità', kind: 'keynote', black: true, steps: 3, render: () => `
@@ -90,8 +102,19 @@
       </div>
     </div>` },
     { id: 'prova', title: 'Votazione di prova', kind: 'poll', poll: { q: 'Siete pronti a votare?', options: ['Sì', 'Sì, ma ho già bevuto', 'Non ho capito niente'] } },
-    { id: 'regolamento', title: 'Votazioni sul regolamento', kind: 'todo', render: todo('regolamento', 'Votazioni', 'Votazioni sul regolamento', 'Le domande le scrive Mattia: regolamento del mercoledì e gioco in generale. Una slide di voto per domanda.') },
-    { id: 'peppe', title: 'Fuori Gianluca? Dentro Peppe?', kind: 'todo', render: todo('peppe', 'Votazioni', 'Fuori Gianluca? Dentro Peppe?') },
+    { id: 'regolamento', title: 'Votazioni sul regolamento', kind: 'divider', render: divider('regolamento', 'Si vota', 'Il regolamento 2027') },
+    { id: 'malese', title: 'Fuori Malese? (vota solo Gianluca)', kind: 'poll', only: 'Gianluca', good: 1, poll: { q: 'Fuori Malese?', options: ['Sì, fuori', 'No, resto'], tag: 'Il caso Malese', e: '🚪', ctx: 'Vota solo Gianluca. Se dice sì, scattano le conseguenze:', cons: ['Tolto dalla turnazione', 'Odiato a buco da tutti', 'Vietato partecipare alle serate'] } },
+    { id: 'peppe', title: 'Dentro Peppe? (clic o S = Sì, N = No)', kind: 'verdict', isVerdict: true, steps: 1, onStep: (el, step) => pickVerdict(el, step ? (el.dataset.v || 'si') : ''), render: verdict('peppe', 'Il caso Peppe', 'Dentro Peppe?', 'Risponde solo Peppe, a voce', ['Sì, dentro', 'No, resto fuori']) },
+    { id: 'reg1', title: 'Regolamento: Presenza', kind: 'poll', poll: { q: 'Quanto devi restare perché valga la presenza?', options: ['Basta farsi vedere', 'Almeno un\'ora', 'Almeno metà attività', 'Decide chi chiama'], tag: 'Presenza', e: '⏱️', ctx: 'Oggi non c\'è nessuna regola: uno arriva, saluta e va via dopo 5 minuti. È ✅?' } },
+    { id: 'reg2', title: 'Regolamento: Salute', kind: 'poll', poll: { q: 'Sei presente ma non puoi fare l\'attività: vale ✅?', options: ['Sì, conta esserci', 'Sì, ma solo con un motivo di salute', 'No, è ❌'], tag: 'Salute', e: '🩼', ctx: 'Esempio: infortunato a una serata di beach volley.' } },
+    { id: 'reg3', title: 'Regolamento: Mister X', kind: 'poll', poll: { q: 'Mancano giocatori ma arrivano abbastanza Mister X: si gioca?', options: ['Si gioca', 'Si annulla', 'Decide chi chiama'], tag: 'Mister X', e: '🕵️', ctx: 'Oggi sotto i 3 Rembrandts la serata si annulla.' } },
+    { id: 'reg4', title: 'Regolamento: Mister X', kind: 'poll', poll: { q: 'Mister X conta come giocatore per arrivare a 3?', options: ['Sì, sempre', 'Al massimo uno', 'No, contano solo i Rembrandts'], tag: 'Mister X', e: '🕵️' } },
+    { id: 'reg5', title: 'Regolamento: Ritardo', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per il ritardo?', options: ['Sì, nuova emoji ⏰', 'No, oltre i 15 minuti resta ❌', 'No, il ritardo non si punisce'], tag: 'Ritardo', e: '⏰', ctx: 'Oggi un ritardo oltre i 15 minuti vale ❌.' } },
+    { id: 'reg6', title: 'Regolamento: Malattia', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per la malattia?', options: ['Sì 🤒, con una prova', 'Sì 🤒, sulla parola', 'No, vale solo 🚑'], tag: 'Malattia', e: '🤒', ctx: 'Oggi 🚑 vale solo per ricoveri, ustioni gravi o fratture.' } },
+    { id: 'reg7', title: 'Regolamento: Lavoro', kind: 'poll', poll: { q: 'Sveglia prestissimo per lavoro il giorno dopo: vale ✈️?', options: ['Sì, è lavoro', 'No, è ❌', 'Solo con una prova'], tag: 'Lavoro', e: '✈️' } },
+    { id: 'reg8', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se qualcuno si ritira dal gioco, cosa succede?', options: ['Esce dalla turnazione, nessuna penalità', 'Esce e si prende la penitenza dell\'ultimo', 'Non ci si può ritirare'], tag: 'Ritiro', e: '🏳️' } },
+    { id: 'reg9', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se l\'ultimo si ritira, il penultimo diventa ultimo?', options: ['Sì, si scala tutto', 'No, la penitenza dell\'ultimo salta'], tag: 'Ritiro', e: '🦈' } },
+    { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, con un piccolo bonus in classifica', 'Sì, ma solo per un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
 
     // Atto 5 - Rembrandt Awards
     { id: 'davide', title: 'Passaggio a Davide', kind: 'handoff', render: () => `<div class="inner">
@@ -99,17 +122,33 @@
       <h2>${E('davide.riga1', 'Signore e signori,')}<br><span data-edit="davide.nome">Davide Molinaro</span></h2>
     </div>` },
     { id: 'atto5', title: 'Atto 5 - Rembrandt Awards', kind: 'divider', render: divider('atto5', 'Atto 5', 'Rembrandt Awards') },
-    { id: 'awards', title: 'Rembrandt Awards', kind: 'todo', render: todo('awards', 'Rembrandt Awards', 'Le categorie', 'Vincitori decisi prima, la slide fa solo nomination e rivelazione. Qui vanno anche lo sciopero di Malese e Mykonos.') },
-    { id: 'manurap', title: 'Manu Rap', kind: 'todo', render: todo('manurap', 'Rembrandt Awards', 'Manu Rap', 'Base e temi del rap.') },
+    FIN.awards('awards1', 'Rembrandt Awards', 'Rembrandt Awards · senza premio', [
+      { c: 'Sesso con ragazza morta' },
+      { c: 'Ubriacone dell\'anno' },
+      { c: 'Fumatore dell\'anno' },
+      { c: 'Puttaniere dell\'anno' },
+      { c: 'Violento dell\'anno' },
+      { c: 'Stupratore dell\'anno' },
+      { c: 'Il Blackatore dell\'anno' }
+    ]),
+    { id: 'frociata', title: 'Award da votare: Top frociata', kind: 'poll', people: true, poll: { q: 'Top frociata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '🏳️‍🌈' } },
+    FIN.awards('awards2', 'Rembrandt Awards', 'Rembrandt Awards · con premio', [
+      { c: 'Il più Threesommato', prize: true },
+      { c: 'Fidanzato dell\'anno', prize: true }
+    ]),
+    { id: 'topchiamata', title: 'Award da votare: Top chiamata', kind: 'poll', people: true, poll: { q: 'Top chiamata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '📞', ctx: 'Chi ha fatto la chiamata più bella del 2026? In palio un premio 🎁' } },
+    FIN.rap,
     { id: 'mvp', title: 'MVP della stagione', kind: 'poll', hideLive: true, people: true, poll: { q: 'Chi è l\'MVP della stagione?', options: REMBRANDTS } },
 
     // Atto 6 - Premiazione
     { id: 'atto6', title: 'Atto 6 - Premiazione', kind: 'divider', render: divider('atto6', 'Atto 6', 'La classifica') },
-    { id: 'premiazione', title: 'Premiazione', kind: 'todo', render: todo('premiazione', 'Premiazione', 'Dal decimo al primo', 'Squalo, patatine, battaglia dall\'8° al 4°, podio con FE!N sul drop.') },
+    FIN.premiazione,
 
     // Atto 7 - Fioretti
     { id: 'atto7', title: 'Atto 7 - Fioretti', kind: 'divider', render: divider('atto7', 'Atto 7', 'I fioretti') },
-    { id: 'fioretti', title: 'Fioretti', kind: 'todo', render: todo('fioretti', 'Fioretti', 'Mr. Consistenza, Mr. Tarallo e i fioretti 2027') },
+    FIN.scrivi,
+    FIN.lettura,
+    FIN.ultima,
 
     // Chiusura
     { id: 'riepilogo', title: 'Riepilogo delle votazioni', kind: 'recap', render: () => `<div class="inner">${E('riepilogo.titolo', 'Cosa abbiamo deciso', 'h2')}<div class="recap-list" id="recap"></div></div>` },
@@ -242,7 +281,7 @@
     st.polls = data;
     const after = pollRow(cur);
     if (cur.kind === 'poll') {
-      if (before && after && before.status !== 'closed' && after.status === 'closed') { st.step = 1; reveal(); }
+      if (before && after && before.status !== 'closed' && after.status === 'closed') { st.step = 1; paintPoll(); reveal(); }
       else if (after && after.status === 'open' && st.step === 1) { st.step = 0; }
       paintPoll();
       reportState();
@@ -383,7 +422,7 @@
   function openOverview() {
     const grid = overview.querySelector('.ov-grid');
     grid.innerHTML = SLIDES.map((s, i) => `<button type="button" class="ov-card${i === st.i ? ' current' : ''}" data-i="${i}">
-      <span class="ov-frame"><span class="ov-stage"><span class="slide in thumb ${s.kind}${s.kind === 'poll' ? ' vote' : ''}${s.black ? ' black' : ''}">${
+      <span class="ov-frame"><span class="ov-stage"><span class="slide in thumb ${s.kind}${s.kind === 'poll' || s.isVerdict ? ' vote' : ''}${s.black ? ' black' : ''}">${
         s.video ? `<span class="ov-video">Video: ${esc(s.title)}</span>` : s.kind === 'poll' ? renderPoll(s) : s.render()
       }</span></span></span>
       <span class="ov-label"><b>${i + 1}</b>${esc(s.title)}</span>
@@ -407,28 +446,39 @@
   // Votazioni
   // ===================================================================
 
+  // Una votazione con "only" conta solo il voto di quella persona (per nome).
+  const allowed = (s) => (s.only ? st.voters.filter((v) => firstName(v) === s.only) : st.voters);
+  const votersOf = (s) => (s.only ? (allowed(s).length ? allowed(s) : [s.only]) : (st.voters.length ? st.voters : []));
+  const totalOf = (s) => (s.only ? 1 : st.voters.length || 10);
+
   function renderPoll(s) {
     const many = s.poll.options.length > 5;
-    return `<div class="inner">
+    const P = s.poll;
+    return `<div class="inner${P.cons ? ' has-cons' : ''}">
       <div class="vote-head">
         <span class="live"><span class="ldot" aria-hidden="true"></span><span class="live-txt">Votazione aperta</span></span>
-        <span class="count"><b class="n">0</b> su <span class="tot">${st.voters.length || 10}</span> hanno votato</span>
+        <span class="count"><b class="n">0</b> su <span class="tot">${totalOf(s)}</span> ${s.only ? 'ha votato' : 'hanno votato'}</span>
       </div>
-      <h2 class="question">${esc(s.poll.q)}</h2>
+      <div class="q-block">
+        ${P.tag ? `<div class="q-tag">${P.e ? `<span class="q-e">${P.e}</span>` : ''}${esc(P.tag)}</div>` : ''}
+        <h2 class="question">${esc(P.q)}</h2>
+        ${P.ctx ? `<p class="q-ctx">${esc(P.ctx)}</p>` : ''}
+        ${P.cons ? `<ul class="q-cons">${P.cons.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+      </div>
       <div class="opts${many ? ' many' : ''}">
         ${s.poll.options.map((o, i) => `<div class="opt" data-i="${i}"><div class="bar"></div>${s.people ? `<span class="oface">${avatar(o)}</span>` : ''}<span class="lbl">${esc(o)}</span><span class="win-badge">Vince</span><span class="pct">0%</span><span class="num">0</span></div>`).join('')}
       </div>
       <div class="vote-foot">
-        <div class="voters">${(st.voters.length ? st.voters : []).map((v) => `<div class="voter" data-v="${esc(v)}" title="${esc(firstName(v))}">${avatar(v)}</div>`).join('')}</div>
+        <div class="voters">${votersOf(s).map((v) => `<div class="voter" data-v="${esc(v)}" title="${esc(firstName(v))}">${avatar(v)}</div>`).join('')}</div>
         <div class="vote-note"></div>
       </div>
     </div>
     <canvas class="fx" width="1920" height="1080" aria-hidden="true"></canvas>`;
   }
 
-  function tally(row) {
+  function tally(row, s) {
     const counts = row ? row.options.map(() => 0) : [];
-    const mine = row ? st.votes.filter((v) => v.poll_id === row.id) : [];
+    const mine = row ? st.votes.filter((v) => v.poll_id === row.id && (!s || !s.only || firstName(v.voter) === s.only)) : [];
     mine.forEach((v) => { if (counts[v.choice] !== undefined) counts[v.choice]++; });
     return { counts, voters: mine.map((v) => v.voter), n: mine.length };
   }
@@ -438,7 +488,7 @@
     const el = st.el;
     if (!el || s.kind !== 'poll') return;
     const row = pollRow(s);
-    const { counts, voters, n } = tally(row);
+    const { counts, voters, n } = tally(row, s);
     const status = row ? row.status : 'none';
     const closed = status === 'closed';
     const max = Math.max(0, ...counts);
@@ -447,7 +497,12 @@
     el.classList.toggle('hidden-live', !!s.hideLive);
     el.querySelector('.live-txt').textContent = closed ? 'Votazione chiusa' : status === 'open' ? 'Votazione aperta' : 'In attesa';
     el.querySelector('.n').textContent = n;
-    el.querySelector('.tot').textContent = st.voters.length || 10;
+    el.querySelector('.tot').textContent = totalOf(s);
+    if (s.good !== undefined) {
+      const w = closed && n > 0 ? counts.indexOf(max) : -1;
+      el.classList.toggle('verdict-good', w === s.good);
+      el.classList.toggle('verdict-bad', w >= 0 && w !== s.good);
+    }
     el.querySelectorAll('.opt').forEach((o, i) => {
       const c = counts[i] || 0;
       o.querySelector('.bar').style.width = (n ? c / n * 100 : 0) + '%';
@@ -487,6 +542,10 @@
   function reveal() {
     const el = st.el; if (!el) return;
     el.classList.remove('reveal'); void el.offsetWidth; el.classList.add('reveal');
+    const s = SLIDES[st.i];
+    const fx = window.GALA_SFX;
+    if (el.classList.contains('verdict-bad')) { if (fx) { fx.thud(); setTimeout(() => fx.womp(), 350); } return; }
+    if ((s.good !== undefined || s.isVerdict) && fx) fx.fanfare();
     if (reduced()) return;
     const canvas = el.querySelector('canvas.fx'); const win = el.querySelector('.opt.winner');
     if (!canvas || !win) return;
@@ -512,12 +571,23 @@
     })();
   }
 
+  function pickVerdict(el, v) {
+    el.dataset.v = v;
+    const i = v === 'si' ? 0 : v === 'no' ? 1 : -1;
+    el.classList.toggle('closed', i >= 0);
+    el.classList.toggle('verdict-good', i === 0);
+    el.classList.toggle('verdict-bad', i === 1);
+    el.querySelector('.live-txt').textContent = i === 0 ? 'Peppe ha detto sì' : i === 1 ? 'Peppe ha detto no' : 'Risponde solo Peppe, a voce';
+    el.querySelectorAll('.opt').forEach((o, k) => { o.classList.toggle('winner', k === i); o.classList.toggle('loser', i >= 0 && k !== i); o.querySelector('.bar').style.width = k === i ? '100%' : '0'; });
+    if (i >= 0) reveal();
+  }
+
   function paintRecap() {
     const box = document.getElementById('recap'); if (!box) return;
     const items = SLIDES.filter((s) => s.poll).map((s) => {
       const row = pollRow(s);
       if (!row || row.status !== 'closed') return null;
-      const { counts, n } = tally(row);
+      const { counts, n } = tally(row, s);
       if (!n) return { q: s.poll.q, a: 'Nessun voto', none: true, n: 0 };
       const max = Math.max(...counts);
       const top = row.options.filter((_, i) => counts[i] === max);
@@ -568,7 +638,7 @@
       setTimeout(() => o.remove(), 400);
     });
     const el = document.createElement('section');
-    el.className = `slide ${s.kind}${s.kind === 'poll' ? ' vote' : ''}${s.black ? ' black' : ''}`;
+    el.className = `slide ${s.kind}${s.kind === 'poll' || s.isVerdict ? ' vote' : ''}${s.black ? ' black' : ''}`;
     el.setAttribute('aria-label', s.title);
     el.innerHTML = s.kind === 'poll' ? renderPoll(s) : s.render();
     applyTexts(el);
@@ -637,6 +707,7 @@
     if (['arrowright', 'arrowdown', ' ', 'pagedown', 'enter'].includes(k)) { e.preventDefault(); next(); }
     else if (['arrowleft', 'arrowup', 'pageup', 'backspace'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'f') toggleFs();
+    else if ((k === 's' || k === 'n') && SLIDES[st.i].isVerdict && st.el) { st.step = 1; pickVerdict(st.el, k === 's' ? 'si' : 'no'); reportState(); }
     else if (k === 'home') go(0);
   });
   stage.addEventListener('click', () => { if (document.getElementById('start').hidden && !st.editing) next(); });

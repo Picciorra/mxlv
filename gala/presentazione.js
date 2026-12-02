@@ -102,7 +102,7 @@
       </div>
     </div>` },
     { id: 'prova', title: 'Votazione di prova', kind: 'poll', poll: { q: 'Siete pronti a votare?', options: ['Sì', 'Sì, ma ho già bevuto', 'Non ho capito niente'] } },
-    { id: 'regolamento', title: 'Votazioni sul regolamento', kind: 'divider', render: divider('regolamento', 'Si vota', 'Il regolamento 2027') },
+    { id: 'regolamento', title: 'Votazioni sul regolamento', kind: 'divider', render: () => divider('regolamento', 'Si vota', 'Il regolamento 2027')().replace('<div class="bar"></div>', `<div class="bar"></div><div class="div-audio">${window.GALA_AUDIO.btn('regolamento', 'Mercoledì nessuno scherza')}</div>`), onEnter: (el) => window.GALA_AUDIO.bind(el) },
     { id: 'malese', title: 'Fuori Malese? (vota solo Gianluca)', kind: 'poll', only: 'Gianluca', good: 1, poll: { q: 'Fuori Malese?', options: ['Sì, fuori', 'No, resto'], tag: 'Il caso Malese', e: '🚪', ctx: 'Vota solo Gianluca. Se dice sì, scattano le conseguenze:', cons: ['Tolto dalla turnazione', 'Odiato a buco da tutti', 'Vietato partecipare alle serate'] } },
     { id: 'peppe', title: 'Dentro Peppe? (clic o S = Sì, N = No)', kind: 'verdict', isVerdict: true, steps: 1, onStep: (el, step) => pickVerdict(el, step ? (el.dataset.v || 'si') : ''), render: verdict('peppe', 'Il caso Peppe', 'Dentro Peppe?', 'Risponde solo Peppe, a voce', ['Sì, dentro', 'No, resto fuori']) },
     { id: 'reg1', title: 'Regolamento: Presenza', kind: 'poll', poll: { q: 'Quanto devi restare perché valga la presenza?', options: ['Basta farsi vedere', 'Almeno un\'ora', 'Almeno metà attività', 'Decide chi chiama'], tag: 'Presenza', e: '⏱️', ctx: 'Oggi non c\'è nessuna regola: uno arriva, saluta e va via dopo 5 minuti. È ✅?' } },

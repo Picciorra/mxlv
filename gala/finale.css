@@ -52,6 +52,9 @@
 .jingle.missing .jg-ic { background: var(--surface-2); color: var(--muted); }
 .jingle.on { border-color: var(--accent); box-shadow: 0 0 40px rgba(198,242,78,.25); }
 
+/* Musica sul divisore del regolamento */
+.div-audio { margin-top: 48px; }
+
 /* ---------- Premiazione ---------- */
 .prem-ladder { position: absolute; left: 100px; top: 260px; bottom: 80px; width: 330px; display: flex; flex-direction: column; gap: 8px; }
 .pl { flex: 1; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-radius: 16px; background: var(--surface); opacity: .25; transition: opacity .5s ease, background .5s ease; }

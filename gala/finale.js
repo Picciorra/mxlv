@@ -92,7 +92,7 @@
         <header class="aw-head">${E(id + '.eyebrow', esc(eyebrow), 'div', 'eyebrow accent')}${E(id + '.titolo', esc(title), 'h2')}</header>
         <div class="aw-stage">
           <div class="aw-intro">🏆</div>
-          ${list.map((a, i) => `<div class="aw-card" data-k="${i}">
+          ${list.map((a, i) => `<div class="aw-card${a.img ? ' has-img' : ''}" data-k="${i}">${a.img ? `<img class="aw-pic" src="${a.img}" alt="">` : ''}
             <div class="aw-num">${i + 1} di ${list.length}${a.prize ? '<span class="aw-prize">🎁 Con premio</span>' : ''}</div>
             ${E(`${id}.c${i}`, esc(a.c), 'h3', 'aw-cat')}
             <div class="aw-env"><span class="aw-q">And the winner is...</span>${E(`${id}.w${i}`, esc(a.w), 'div', 'aw-win')}</div>

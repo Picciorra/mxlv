@@ -150,7 +150,7 @@
     FIN.ultima,
 
     // Chiusura
-    { id: 'riepilogo', title: 'Riepilogo delle votazioni', kind: 'recap', render: () => `<div class="inner">${E('riepilogo.eyebrow', 'Gran Galà 2026', 'div', 'eyebrow accent')}${E('riepilogo.titolo', 'Cosa abbiamo deciso', 'h2')}<div class="bento-view"><div class="bento" id="recap"></div></div></div>` },
+    { id: 'riepilogo', title: 'Riepilogo delle votazioni', kind: 'recap', render: () => `<div class="inner">${E('riepilogo.eyebrow', 'Gran Galà 2026', 'div', 'eyebrow accent')}${E('riepilogo.titolo', 'Cosa abbiamo deciso', 'h2')}<div class="bento-view"><div class="bento-track" id="recap"></div></div></div>` },
     { id: 'chiusura', title: 'Chiusura', kind: 'end', render: () => `<div class="inner">${E('chiusura.eyebrow', 'Stagione 2026, chiusa', 'div', 'eyebrow accent')}<h2>${E('chiusura.riga1', 'Ci vediamo')}<br><span data-edit="chiusura.riga2">mercoledì.</span></h2>${E('chiusura.saluto', 'Buon Natale, Rembrandts.', 'p')}</div>` }
   ];
   SLIDES.forEach((s, i) => { s.index = i; s.steps = s.steps || (s.kind === 'poll' ? 1 : 0); });
@@ -594,7 +594,7 @@
       paintRecap();
     };
   }
-  // Riepilogo a bento: una card per votazione chiusa, la griglia scorre da sola in orizzontale.
+  // Riepilogo a bento: una card per votazione chiusa, la griglia scorre a nastro senza fermarsi.
   function paintRecap() {
     const box = document.getElementById('recap'); if (!box) return;
     const items = SLIDES.filter((s) => s.poll && s.id !== 'prova').map((s) => {
@@ -607,8 +607,8 @@
       const top = row.options.filter((_, i) => counts[i] === max);
       return { ...base, a: top.length > 1 ? 'Pareggio: ' + top.join(' e ') : top[0], tie: top.length > 1, who: top.length === 1 && s.people ? top[0] : null, n, max, pct: Math.round((max / n) * 100) };
     }).filter(Boolean);
-    if (!items.length) { box.innerHTML = '<p class="recap-empty">Nessuna votazione chiusa, per ora.</p>'; return; }
-    box.innerHTML = items.map((it, k) => {
+    if (!items.length) { if (box._anim) box._anim.cancel(); box._html = ''; box.innerHTML = '<p class="recap-empty">Nessuna votazione chiusa, per ora.</p>'; return; }
+    const cards = items.map((it, k) => {
       const size = it.s.id === 'mvp' ? 'hero' : it.who ? 'tall' : it.a.length > 22 ? 'wide' : '';
       return `<article class="bc ${size}${it.none ? ' none' : ''}" style="--d:${k * 70}ms">
         <header class="bc-h"><span class="bc-e">${it.e}</span><span class="bc-tag">${esc(it.tag)}</span></header>
@@ -618,17 +618,19 @@
         ${it.n ? `<div class="bc-meter"><i style="width:${it.pct}%"></i></div><span class="bc-n">${it.tie ? '' : it.pct + '% · '}${it.max} su ${it.n} voti</span>` : ''}
       </article>`;
     }).join('');
-    // scorrimento orizzontale continuo, avanti e indietro, con una pausa ai bordi
+    if (box._html === cards && box._anim) return; // niente da cambiare: lo scorrimento continua senza scatti
+    box._html = cards;
+    // scorrimento continuo a nastro, senza fine: la griglia è ripetuta e il nastro avanza sempre nello stesso verso
     const view = box.parentElement;
     if (box._anim) box._anim.cancel();
+    box.innerHTML = `<div class="bento">${cards}</div>`;
     requestAnimationFrame(() => {
-      const over = box.scrollWidth - (view.clientWidth - 240);
-      if (over <= 0 || reduced()) return;
-      const ms = Math.max(6000, over * 9);
-      box._anim = box.animate([
-        { transform: 'translateX(0)', offset: 0 }, { transform: 'translateX(0)', offset: 0.1 },
-        { transform: `translateX(${-over}px)`, offset: 0.9 }, { transform: `translateX(${-over}px)`, offset: 1 }
-      ], { duration: ms * 1.25, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+      const first = box.firstElementChild; if (!first) return;
+      const gap = 22; const w = first.offsetWidth + gap;
+      const copies = Math.max(2, Math.ceil(view.clientWidth / w) + 1);
+      box.innerHTML = Array.from({ length: copies }, (_, i) => `<div class="bento${i ? ' copy' : ''}">${cards}</div>`).join('');
+      box._anim = box.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-w}px)` }],
+        { duration: (w / 70) * 1000, iterations: Infinity, easing: 'linear' });
     });
   }
 

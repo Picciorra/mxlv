@@ -156,7 +156,9 @@ canvas.fx { position: absolute; inset: 0; pointer-events: none; }
 .recap .inner > .eyebrow, .recap h2 { padding: 0 120px; }
 .recap h2 { margin: 0 0 26px; font-weight: 700; font-size: 104px; line-height: .95; letter-spacing: -.05em; }
 .bento-view { position: relative; flex: 1; overflow: hidden; padding: 0 120px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); }
-.bento { display: grid; grid-auto-flow: column dense; grid-template-rows: repeat(2, 1fr); grid-auto-columns: 420px; gap: 22px; height: 100%; width: max-content; will-change: transform; }
+.bento-track { display: flex; gap: 22px; height: 100%; width: max-content; will-change: transform; }
+.bento-track .bento.copy .bc { animation: none; opacity: 1; transform: none; }
+.bento { display: grid; flex: none; grid-auto-flow: column dense; grid-template-rows: repeat(2, 1fr); grid-auto-columns: 420px; gap: 22px; height: 100%; width: max-content; }
 .bc { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 28px 30px; border-radius: 30px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; opacity: 0; transform: translateY(24px); }
 .slide.in .bc { animation: bcIn .7s cubic-bezier(.2,1.2,.4,1) var(--d) both; }
 @keyframes bcIn { to { opacity: 1; transform: none; } }

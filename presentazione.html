@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="gala/presentazione.css?v=9">
+  <link rel="stylesheet" href="gala/presentazione.css?v=10">
   <link rel="stylesheet" href="gala/atto2.css?v=2">
-  <link rel="stylesheet" href="gala/finale.css?v=3">
+  <link rel="stylesheet" href="gala/finale.css?v=4">
 </head>
 <body>
   <div class="viewport">
@@ -57,6 +57,8 @@
     <button type="button" id="hud-prev" aria-label="Slide precedente">◀</button>
     <select id="hud-jump" aria-label="Vai alla slide"></select>
     <button type="button" id="hud-next" aria-label="Slide successiva">▶</button>
+    <span class="hud-prog" aria-hidden="true"><i id="hud-prog-fill"></i></span>
+    <span class="hud-count" id="hud-count"></span>
     <button type="button" id="hud-ov">Tutte le slide</button>
     <button type="button" id="hud-edit">Modifica testi</button>
     <span class="hud-link" id="hud-link" title="Collegamento al telecomando"></span>
@@ -64,9 +66,9 @@
   </nav>
 
   <script src="lib/supabase.js?v=2.45.4"></script>
-  <script src="gala/stagione.js?v=2"></script>
+  <script src="gala/stagione.js?v=3"></script>
   <script src="gala/atto2.js?v=2"></script>
-  <script src="gala/finale.js?v=3"></script>
-  <script src="gala/presentazione.js?v=15"></script>
+  <script src="gala/finale.js?v=4"></script>
+  <script src="gala/presentazione.js?v=16"></script>
 </body>
 </html>

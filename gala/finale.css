@@ -13,7 +13,8 @@
 .aw-card.open { border-color: rgba(198,242,78,.5); box-shadow: 0 0 120px rgba(198,242,78,.15); }
 .aw-num { display: flex; align-items: center; gap: 24px; font-weight: 600; font-size: 26px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .aw-prize { padding: 8px 18px 6px; border-radius: 12px; background: rgba(232,193,90,.16); color: #E8C15A; letter-spacing: .08em; }
-.aw-cat { margin: 0; font-weight: 700; font-size: 120px; line-height: .95; letter-spacing: -.05em; max-width: 1500px; text-wrap: balance; }
+.aw-cat { margin: 0; font-weight: 700; font-size: 130px; line-height: .95; letter-spacing: -.05em; max-width: 1500px; text-wrap: balance; filter: blur(28px); opacity: .55; transform: scale(1.06); transition: filter 1.1s cubic-bezier(.2,.8,.2,1), opacity .8s ease, transform 1.1s cubic-bezier(.2,.8,.2,1), color .8s ease; }
+.aw-card.open .aw-cat { filter: none; opacity: 1; transform: none; }
 .aw-env { position: relative; height: 150px; display: grid; place-items: center; min-width: 900px; }
 .aw-q { font-size: 40px; font-style: italic; color: var(--muted); transition: opacity .4s ease; }
 .aw-win { position: absolute; font-weight: 800; font-size: 130px; letter-spacing: -.05em; color: var(--accent); opacity: 0; transform: scale(.4) rotate(-6deg); transition: opacity .4s ease, transform .9s cubic-bezier(.2,1.6,.4,1); }
@@ -30,8 +31,7 @@
 .aw-strip { position: absolute; left: 100px; right: 100px; bottom: 70px; display: flex; gap: 14px; flex-wrap: wrap; }
 .aw-chip { display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; background: var(--surface); opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .6s ease; }
 .aw-chip.show { opacity: 1; transform: none; }
-.aw-chip span { font-size: 18px; color: var(--muted); }
-.aw-chip b { font-size: 26px; color: var(--accent); }
+.aw-chip b { font-size: 22px; color: var(--text-2); }
 
 /* ---------- Manu Rap ---------- */
 .rap-cloud { position: absolute; inset: 220px 80px 160px; }
@@ -96,4 +96,41 @@
 .fio p { margin: 0; font-size: 46px; line-height: 1.3; color: var(--muted); }
 .fio-btn { margin-top: 20px; }
 
+/* ---------- Spegnete le luci ---------- */
+.luci { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; text-align: center; }
+.luci-ic { font-size: 160px; line-height: 1; filter: grayscale(1) brightness(.6); animation: flicker 2.4s steps(1) infinite; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 8% { opacity: .2; } 12% { opacity: 1; } 60% { opacity: .9; } 64% { opacity: .15; } 66% { opacity: .9; } }
+.luci h2 { margin: 0; font-weight: 800; font-size: 180px; line-height: .9; letter-spacing: -.055em; }
+.luci p { margin: 0; font-size: 48px; color: var(--muted); }
+.luci-foot { position: absolute; right: 80px; bottom: 70px; opacity: .35; transition: opacity .3s ease; }
+.luci-foot:hover { opacity: 1; }
+
+/* ---------- Il primo ---------- */
+.win { position: absolute; inset: 0; overflow: hidden; }
+.win-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.win-flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 3; pointer-events: none; }
+.win-wait { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .25s ease, transform .4s ease; }
+.win-q { font-weight: 700; font-size: 110px; letter-spacing: -.04em; font-style: italic; color: #24272c; animation: winBreath 4s ease-in-out infinite; }
+@keyframes winBreath { 0%, 100% { color: #1d2025; } 50% { color: #34383f; } }
+.win-show { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; opacity: 0; transform: scale(.4); }
+.win-rays { position: absolute; left: 50%; top: 42%; width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; background: repeating-conic-gradient(from 0deg, rgba(198,242,78,.16) 0deg 8deg, transparent 8deg 22deg); border-radius: 50%; mask-image: radial-gradient(circle, #000 15%, transparent 60%); -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 60%); z-index: -1; }
+.win-pos { font-weight: 900; font-size: 150px; line-height: .8; letter-spacing: -.06em; color: #E8C15A; text-shadow: 0 0 60px rgba(232,193,90,.6); }
+.win-face { width: 300px; height: 300px; border-radius: 50%; overflow: hidden; border: 8px solid var(--accent); box-shadow: 0 0 0 14px rgba(198,242,78,.18), 0 0 160px rgba(198,242,78,.55); background: var(--surface-2); }
+.win-face img, .win-face .initials { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 100px; font-weight: 700; }
+.win-name { font-weight: 900; font-size: 190px; line-height: .9; letter-spacing: -.06em; color: var(--accent); text-shadow: 0 0 90px rgba(198,242,78,.55), 0 8px 0 rgba(0,0,0,.4); white-space: nowrap; }
+.win-sub { font-weight: 600; font-size: 34px; letter-spacing: .3em; text-transform: uppercase; color: #E8C15A; }
+.win-items { margin-top: 18px; }
+.win.lit .win-wait { opacity: 0; transform: scale(1.4); }
+.win.lit .win-flash { animation: winFlash .9s ease-out both; }
+@keyframes winFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.win.lit .win-show { opacity: 1; transform: none; transition: opacity .15s ease, transform .9s cubic-bezier(.2,1.6,.4,1); }
+.win.lit { animation: winShake .5s ease-out .05s; }
+@keyframes winShake { 0%, 100% { transform: none; } 20% { transform: translate(-14px, 8px); } 40% { transform: translate(12px, -10px); } 60% { transform: translate(-8px, 6px); } 80% { transform: translate(6px, -4px); } }
+.win.lit .win-rays { animation: winSpin 30s linear infinite; }
+@keyframes winSpin { to { transform: rotate(360deg); } }
+.win.lit .win-name { animation: winPulse 1.2s ease-in-out .9s infinite; }
+@keyframes winPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.win.lit .pci { animation: pciIn .6s cubic-bezier(.2,1.3,.4,1) var(--dl) both; }
+
+@media (prefers-reduced-motion: reduce) { .win.lit, .win.lit .win-rays, .win.lit .win-name, .win-q, .luci-ic { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .rw, .aw-intro, .aw-card.on .aw-q { animation: none; } }

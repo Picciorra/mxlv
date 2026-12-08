@@ -230,7 +230,7 @@ body.editing .mystery-cap { opacity: 1; }
 /* --- Controlli per la regia sul portatile --- */
 .hud { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 999px; background: rgba(22,25,30,.92); border: 1px solid var(--line); opacity: 0; pointer-events: none; transition: opacity .4s ease; z-index: 10; max-width: calc(100vw - 32px); }
 body.awake .hud { opacity: 1; pointer-events: auto; }
-.hud button, .hud select { font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--text-2); background: transparent; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 36px; }
+.hud button, .hud select { white-space: nowrap; font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--text-2); background: transparent; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 36px; }
 .hud select { background: var(--surface-2); max-width: 340px; min-width: 0; }
 .hud button:hover, .hud button:focus-visible, .hud select:focus-visible { background: var(--surface-2); color: var(--text); outline: none; }
 .hud-link { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); flex: none; margin: 0 6px; }
@@ -277,3 +277,22 @@ body.awake .hud { opacity: 1; pointer-events: auto; }
 .vote .inner:has(.q-ctx) .opt { height: 92px; }
 .vote .inner:has(.q-ctx) .opts { gap: 16px; }
 .vote .inner:has(.q-ctx) .opt .lbl { font-size: 40px; }
+
+/* Barra di avanzamento: nei controlli e sui divisori */
+.hud-prog { position: relative; width: 140px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; flex: none; }
+.hud-prog i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--accent); transition: width .5s ease; }
+.hud-count { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 44px; }
+.dprog { position: absolute; left: 160px; right: 160px; bottom: 150px; }
+.dprog-track { position: relative; height: 10px; border-radius: 5px; background: var(--surface-2); }
+.dprog-fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--accent); width: var(--to); }
+.slide.in .dprog-fill { animation: dprogGrow 1.4s .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes dprogGrow { from { width: var(--from); } to { width: var(--to); } }
+.dprog-mark { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.dprog-mark i { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); border: 4px solid var(--bg); }
+.dprog-mark.done i { background: var(--accent); }
+.dprog-mark.now i { box-shadow: 0 0 0 6px rgba(198,242,78,.25); }
+.dprog-mark b { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 20px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.dprog-mark.done b { color: var(--muted); }
+.dprog-mark.now b { color: var(--accent); }
+.dprog-txt { display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 24px; font-weight: 600; color: var(--muted); order: -1; position: absolute; bottom: 30px; left: 0; right: 0; }
+@media (prefers-reduced-motion: reduce) { .slide.in .dprog-fill { animation: none; } }

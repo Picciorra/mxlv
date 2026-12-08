@@ -139,6 +139,9 @@
     // Atto 6 - Premiazione
     { id: 'atto6', title: 'Atto 6 - Premiazione', kind: 'divider', render: divider('atto6', 'Atto 6', 'La classifica') },
     FIN.premiazione,
+    FIN.luci,
+    FIN.podio,
+    FIN.primo,
 
     // Atto 7 - Fioretti
     { id: 'atto7', title: 'Atto 7 - Fioretti', kind: 'divider', render: divider('atto7', 'Atto 7', 'I fioretti') },
@@ -613,9 +616,25 @@
     }
   }
 
+  // Barra di avanzamento sui divisori: dove siamo nella serata, con le tappe degli atti.
+  function deckProgress(i) {
+    const last = Math.max(1, SLIDES.length - 1);
+    const at = (k) => ((k / last) * 100).toFixed(2);
+    const marks = SLIDES.map((x, k) => ({ x, k })).filter(({ x }) => x.kind === 'divider' && /^atto/.test(x.id));
+    const prevPct = at(Math.max(0, marks.filter(({ k }) => k < i).map(({ k }) => k).pop() ?? 0));
+    const pct = at(i);
+    return `<div class="dprog" style="--from:${prevPct}%;--to:${pct}%">
+      <div class="dprog-track"><div class="dprog-fill"></div>
+        ${marks.map(({ x, k }) => `<span class="dprog-mark${k <= i ? ' done' : ''}${k === i ? ' now' : ''}" style="left:${at(k)}%"><i></i><b>${esc(x.id.replace('atto', 'Atto '))}</b></span>`).join('')}
+      </div>
+      <div class="dprog-txt"><span>Siamo al ${Math.round(pct)}%</span><span>Slide ${i + 1} di ${SLIDES.length}</span></div>
+    </div>`;
+  }
+
   function show(i, step = 0, dir = 1) {
     const prevSlide = SLIDES[st.i];
     if (prevSlide && prevSlide.kind === 'video' && st.el) { const v = st.el.querySelector('video'); if (v) v.pause(); }
+    if (prevSlide && prevSlide.onLeave && st.i !== i) prevSlide.onLeave(st.el);
     // Andando avanti oltre una votazione aperta, la votazione si chiude.
     if (dir > 0 && prevSlide && prevSlide.kind === 'poll' && st.i !== i) {
       const row = pollRow(prevSlide);
@@ -637,6 +656,7 @@
     el.className = `slide ${s.kind}${s.kind === 'poll' || s.isVerdict ? ' vote' : ''}${s.black ? ' black' : ''}`;
     el.setAttribute('aria-label', s.title);
     el.innerHTML = s.kind === 'poll' ? renderPoll(s) : s.render();
+    if (s.kind === 'divider' || s.progress) el.insertAdjacentHTML('beforeend', deckProgress(st.i));
     applyTexts(el);
     paintRoom(el);
     makeEditable(el);
@@ -681,7 +701,12 @@
   const jump = document.getElementById('hud-jump');
   jump.innerHTML = SLIDES.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.title)}</option>`).join('');
   jump.addEventListener('change', () => { go(+jump.value); jump.blur(); });
-  function syncJump() { jump.value = String(st.i); }
+  function syncJump() {
+    jump.value = String(st.i);
+    const pct = SLIDES.length > 1 ? Math.round((st.i / (SLIDES.length - 1)) * 100) : 100;
+    const f = document.getElementById('hud-prog-fill'); if (f) f.style.width = pct + '%';
+    const c = document.getElementById('hud-count'); if (c) c.textContent = `${st.i + 1}/${SLIDES.length}`;
+  }
 
   document.getElementById('hud-next').addEventListener('click', next);
   document.getElementById('hud-prev').addEventListener('click', prev);

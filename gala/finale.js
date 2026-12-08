@@ -46,7 +46,8 @@
     function stop(key) { const a = players[key]; if (a) a.pause(); }
     function stopAll() { Object.keys(players).forEach(stop); }
     const playing = (key) => !!(players[key] && !players[key].paused);
-    return { load, pick, play, stop, stopAll, playing };
+    const time = (key) => (players[key] ? players[key].currentTime : 0);
+    return { load, pick, play, stop, stopAll, playing, time };
   })();
   window.GALA_JINGLES = jingles;
 
@@ -90,6 +91,8 @@
     // ---------------------------------------------------------------
     // Rembrandt Awards: a ogni clic la categoria, al clic dopo il vincitore
     // ---------------------------------------------------------------
+    // I vincitori non sono scritti: si dicono a voce. Al primo clic la categoria entra sfocata,
+    // al secondo si mette a fuoco (con l'eventuale immagine).
     const awards = (id, title, eyebrow, list) => ({
       id, title, kind: 'aw', steps: list.length * 2,
       render: () => `<div class="aw">
@@ -99,10 +102,9 @@
           ${list.map((a, i) => `<div class="aw-card${a.img ? ' has-img' : ''}" data-k="${i}">${a.img ? `<img class="aw-pic" src="${a.img}" alt="">` : ''}
             <div class="aw-num">${i + 1} di ${list.length}${a.prize ? '<span class="aw-prize">🎁 Con premio</span>' : ''}</div>
             ${E(`${id}.c${i}`, esc(a.c), 'h3', 'aw-cat')}
-            <div class="aw-env"><span class="aw-q">And the winner is...</span>${E(`${id}.w${i}`, esc(a.w), 'div', 'aw-win')}</div>
           </div>`).join('')}
         </div>
-        <div class="aw-strip">${list.map((a, i) => `<div class="aw-chip" data-k="${i}"><span>${esc(a.c)}</span><b>${esc(a.w)}</b></div>`).join('')}</div>
+        <div class="aw-strip">${list.map((a, i) => `<div class="aw-chip" data-k="${i}"><b>${esc(a.c)}</b></div>`).join('')}</div>
       </div>`,
       onStep: (el, step, from) => {
         const k = Math.ceil(step / 2) - 1; const open = step > 0 && step % 2 === 0;
@@ -155,35 +157,110 @@
       { pos: 2, p: 'Davide Molinaro', zona: 'podio', items: [['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
       { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
     ];
-    const premiazione = {
-      id: 'premiazione', title: 'Premiazione dal decimo al primo', kind: 'prem', steps: CLASSIFICA.length,
-      render: () => `<div class="prem">
-        <header class="aw-head">${E('premiazione.eyebrow', 'La classifica 2026', 'div', 'eyebrow accent')}${E('premiazione.titolo', 'Dal decimo al primo', 'h2')}</header>
-        <div class="prem-ladder">${[...CLASSIFICA].reverse().map((r) => `<div class="pl z-${r.zona}" data-pos="${r.pos}"><b>${r.pos}°</b><span class="pl-f">${avatar(r.p)}</span><span class="pl-n">${esc(first(r.p))}</span></div>`).join('')}</div>
-        <div class="prem-stage">
-          <div class="prem-zone" data-zone="mid">⚔️ La battaglia dall'8° al 4°</div>
-          ${CLASSIFICA.map((r, i) => `<div class="pc z-${r.zona}" data-k="${i + 1}">
+    // La classifica in due tempi: dal 10° al 4°, poi (dopo "Spegnete le luci") 3° e 2°.
+    // Il primo ha una slide tutta sua, al buio, con FE!N.
+    const ladder = (upto) => `<div class="prem-ladder">${[...CLASSIFICA].reverse().map((r) => `<div class="pl z-${r.zona}${CLASSIFICA.indexOf(r) < upto ? ' show' : ''}" data-pos="${r.pos}"><b>${r.pos}°</b><span class="pl-f">${avatar(r.p)}</span><span class="pl-n">${esc(first(r.p))}</span></div>`).join('')}</div>`;
+    const card = (r, i) => `<div class="pc z-${r.zona}" data-k="${i}">
             <div class="pc-pos">${r.pos}°</div>
             <div class="pc-face">${avatar(r.p)}</div>
             <div class="pc-name">${esc(r.p)}</div>
-            ${r.items ? `<div class="pc-items">${r.items.map(([e, t, l], j) => `<div class="pci ${t === 'Penitenza' ? 'pen' : 'pre'}" style="--dl:${0.9 + j * 0.45}s"><span class="pci-e">${e}</span><span class="pci-t">${t}</span>${E(`premiazione.i${i}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div>` : ''}
-          </div>`).join('')}
-        </div>
-        <div class="prem-foot">${audioBtn('fein', 'FE!N per il primo')}</div>
+            ${r.items ? `<div class="pc-items">${r.items.map(([e, t, l], j) => `<div class="pci ${t === 'Penitenza' ? 'pen' : 'pre'}" style="--dl:${0.9 + j * 0.45}s"><span class="pci-e">${e}</span><span class="pci-t">${t}</span>${E(`premiazione.i${CLASSIFICA.indexOf(r)}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div>` : ''}
+          </div>`;
+    const tappa = (id, title, eyebrow, h2, from, to) => {
+      const part = CLASSIFICA.slice(from, to);
+      return {
+        id, title, kind: 'prem', steps: part.length,
+        render: () => `<div class="prem">
+          <header class="aw-head">${E(id + '.eyebrow', esc(eyebrow), 'div', 'eyebrow accent')}${E(id + '.titolo', esc(h2), 'h2')}</header>
+          ${ladder(from)}
+          <div class="prem-stage">
+            <div class="prem-zone" data-zone="mid">⚔️ La battaglia dall'8° al 4°</div>
+            ${part.map((r, i) => card(r, i + 1)).join('')}
+          </div>
+        </div>`,
+        onStep: (el, step, from2) => {
+          el.querySelectorAll('.pc').forEach((c) => c.classList.toggle('on', +c.dataset.k === step));
+          const shown = CLASSIFICA.slice(0, from + step).map((r) => r.pos);
+          el.querySelectorAll('.pl').forEach((p) => p.classList.toggle('show', shown.includes(+p.dataset.pos)));
+          const r = part[step - 1];
+          el.querySelector('.prem-zone').classList.toggle('show', !!r && r.zona === 'mid');
+          if (step !== from2 + 1 || !r) return;
+          if (r.zona === 'flop') { fx().thud(); later(el, 400, () => fx().womp()); }
+          else if (r.zona === 'mid') { fx().whoosh(); later(el, 300, () => fx().pop()); }
+          else { fx().up(); later(el, 500, () => fx().fanfare()); }
+        }
+      };
+    };
+    const premiazione = tappa('premiazione', 'Premiazione: dal decimo al quarto', 'La classifica 2026', 'Dal decimo al primo', 0, 7);
+    const podio = tappa('podio', 'Premiazione: terzo e secondo', 'La classifica 2026', 'Il podio', 7, 9);
+
+    const luci = {
+      id: 'luci', title: 'Spegnete le luci', kind: 'luci', black: true,
+      render: () => `<div class="luci">
+        <div class="luci-ic" aria-hidden="true">💡</div>
+        ${E('luci.titolo', 'Spegnete le luci.', 'h2')}
+        ${E('luci.testo', 'È il momento del podio.', 'p')}
+        <div class="luci-foot">${audioBtn('fein', 'FE!N per il primo')}</div>
       </div>`,
-      onEnter: (el) => bindAudio(el),
-      onStep: (el, step, from) => {
-        el.querySelectorAll('.pc').forEach((c) => c.classList.toggle('on', +c.dataset.k === step));
-        const shown = CLASSIFICA.slice(0, step).map((r) => r.pos);
-        el.querySelectorAll('.pl').forEach((p) => p.classList.toggle('show', shown.includes(+p.dataset.pos)));
-        const r = CLASSIFICA[step - 1];
-        el.querySelector('.prem-zone').classList.toggle('show', !!r && r.zona === 'mid');
-        if (step !== from + 1 || !r) return;
-        if (r.zona === 'flop') { fx().thud(); later(el, 400, () => fx().womp()); }
-        else if (r.zona === 'mid') { fx().whoosh(); later(el, 300, () => fx().pop()); }
-        else if (r.pos === 1) { jingles.play('fein').then((ok) => { if (!ok) fx().fanfare(); }); }
-        else { fx().up(); later(el, 500, () => fx().fanfare()); }
-      }
+      onEnter: (el) => bindAudio(el)
+    };
+
+    // Il primo: buio, parte FE!N, "And the winner is..." appena visibile.
+    // Quando entra il basso (FEIN_DROP secondi) esce il nome con flash, zoom e coriandoli.
+    // Se la canzone non è caricata, o per anticipare, basta andare avanti.
+    const FEIN_DROP = 22.65;
+    const W = CLASSIFICA[CLASSIFICA.length - 1];
+    function boom(el) {
+      if (el.classList.contains('lit')) return;
+      el.classList.add('lit');
+      if (!jingles.playing('fein')) fx().fanfare();
+      const cv = el.querySelector('canvas.win-fx'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = cv.getContext('2d'); const cols = ['#C6F24E', '#F3F5F7', '#E8C15A', '#FF8A3D', '#3DDC84'];
+      const ps = [];
+      const shoot = (x, dir) => { for (let i = 0; i < 160; i++) ps.push({ x, y: 1080, vx: dir * (4 + Math.random() * 16), vy: -(18 + Math.random() * 26), s: 10 + Math.random() * 14, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[(Math.random() * cols.length) | 0] }); };
+      const rain = () => { for (let i = 0; i < 6; i++) ps.push({ x: Math.random() * 1920, y: -30, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, s: 10 + Math.random() * 12, r: Math.random() * 6, vr: (Math.random() - .5) * .2, c: cols[(Math.random() * cols.length) | 0] }); };
+      shoot(0, 1); shoot(1920, -1);
+      later(el, 1400, () => { shoot(0, 1); shoot(1920, -1); });
+      let t = 0;
+      (function frame() {
+        if (!el.isConnected) return;
+        ctx.clearRect(0, 0, 1920, 1080);
+        if (t < 900) rain();
+        for (let i = ps.length - 1; i >= 0; i--) {
+          const p = ps[i]; p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          if (p.y > 1150) { ps.splice(i, 1); continue; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+        }
+        t++; if (t < 1200 || ps.length) requestAnimationFrame(frame);
+      })();
+    }
+    const primo = {
+      id: 'primo', title: 'Il primo classificato (FE!N)', kind: 'win', black: true, steps: 1,
+      render: () => `<div class="win">
+        <canvas class="win-fx" width="1920" height="1080"></canvas>
+        <div class="win-flash"></div>
+        <div class="win-wait">${E('primo.attesa', 'And the winner is...', 'div', 'win-q')}</div>
+        <div class="win-show">
+          <div class="win-rays" aria-hidden="true"></div>
+          <div class="win-pos">1°</div>
+          <div class="win-face">${avatar(W.p)}</div>
+          <div class="win-name">${esc(W.p)}</div>
+          <div class="win-sub">${E('primo.sub', 'Campione MXLV 2026', 'span')}</div>
+          ${W.items ? `<div class="pc-items win-items">${W.items.map(([e, t, l], j) => `<div class="pci pre" style="--dl:${1.6 + j * 0.4}s"><span class="pci-e">${e}</span><span class="pci-t">${t}</span>${E(`premiazione.i${CLASSIFICA.length - 1}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div>` : ''}
+        </div>
+      </div>`,
+      onEnter: (el, step) => {
+        if (step >= 1) { el.classList.add('lit'); return; }
+        jingles.play('fein').then((ok) => {
+          if (!ok) return; // senza canzone si rivela al clic
+          const iv = setInterval(() => {
+            if (!el.isConnected) { clearInterval(iv); return; }
+            if (jingles.time('fein') >= FEIN_DROP) { clearInterval(iv); boom(el); }
+          }, 40);
+        });
+      },
+      onStep: (el, step) => { if (step >= 1) boom(el); },
+      onLeave: () => jingles.stop('fein')
     };
 
     // ---------------------------------------------------------------
@@ -212,6 +289,6 @@
       { c: 'Mr. Tarallo' }
     ]);
 
-    return { awards, rap, premiazione, scrivi, lettura, ultima };
+    return { awards, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima };
   };
 })();

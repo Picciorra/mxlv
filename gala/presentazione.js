@@ -803,7 +803,7 @@
         return;
       }
       st.pin = pin; st.linked = true; store.set(PIN_STORE, pin);
-    // Chiave per la musica cifrata (FE!N, Milionario)
+      // Chiave per la musica cifrata (FE!N, Milionario)
       sb().rpc('regia_media_key', { p_key: pin }).then(({ data }) => { if (data && window.GALA_MEDIA) window.GALA_MEDIA.setKey(data); }).catch(() => {});
     }
     toggleFs();

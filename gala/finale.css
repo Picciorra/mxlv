@@ -22,12 +22,6 @@
 .aw-card.open .aw-q { opacity: 0; animation: none; }
 .aw-card.open .aw-win { opacity: 1; transform: none; }
 @keyframes pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
-.aw-card.has-img { padding-right: 520px; }
-.aw-card.has-img .aw-env { min-width: 1000px; }
-.aw-card.has-img .aw-cat { font-size: 96px; max-width: 1080px; }
-.aw-card.has-img .aw-win { font-size: 92px; white-space: nowrap; }
-.aw-pic { position: absolute; right: 40px; top: 50%; height: 580px; border-radius: 22px; box-shadow: 0 30px 90px rgba(0,0,0,.55); opacity: 0; transform: translateY(-50%) scale(.5) rotate(8deg); transition: opacity .5s ease .2s, transform 1s cubic-bezier(.2,1.5,.4,1) .2s; }
-.aw-card.open .aw-pic { opacity: 1; transform: translateY(-50%) rotate(-2deg); }
 .aw-strip { position: absolute; left: 100px; right: 100px; bottom: 70px; display: flex; gap: 14px; flex-wrap: wrap; }
 .aw-chip { display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; background: var(--surface); opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .6s ease; }
 .aw-chip.show { opacity: 1; transform: none; }

@@ -142,14 +142,13 @@
         <header class="aw-head">${E(id + '.eyebrow', esc(eyebrow), 'div', 'eyebrow accent')}${E(id + '.titolo', esc(title), 'h2')}</header>
         <div class="aw-stage">
           <div class="aw-intro">🏆</div>
-          ${list.map((a, i) => `<div class="aw-card${a.img ? ' has-img' : ''}" data-k="${i}">${a.img ? `<img class="aw-pic" data-media="${a.img}" alt="">` : ''}
+          ${list.map((a, i) => `<div class="aw-card" data-k="${i}">
             <div class="aw-num">${i + 1} di ${list.length}${a.prize ? '<span class="aw-prize">🎁 Con premio</span>' : ''}</div>
             ${E(`${id}.c${i}`, esc(a.c), 'h3', 'aw-cat')}
           </div>`).join('')}
         </div>
         <div class="aw-strip">${list.map((a, i) => `<div class="aw-chip" data-k="${i}"><b>${esc(a.c)}</b></div>`).join('')}</div>
       </div>`,
-      onEnter: (el) => el.querySelectorAll('img[data-media]').forEach(async (img) => { const u = await media.url(img.dataset.media, { wait: true }); if (u && img.isConnected) img.src = u; }),
       onStep: (el, step, from) => {
         const k = Math.ceil(step / 2) - 1; const open = step > 0 && step % 2 === 0;
         el.querySelector('.aw-intro').classList.toggle('gone', step > 0);

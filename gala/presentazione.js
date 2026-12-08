@@ -307,6 +307,7 @@
     else if (cmd === 'prev') prev();
     else if (cmd === 'first') go(0);
     else if (cmd.startsWith('goto:')) go(+cmd.slice(5));
+    else if (['giusto', 'sbagliato', 'sigla'].includes(cmd) && SLIDES[st.i].onCmd && st.el) SLIDES[st.i].onCmd(st.el, cmd);
   }
 
   async function claim() {
@@ -728,6 +729,7 @@
     if (['arrowright', 'arrowdown', ' ', 'pagedown', 'enter'].includes(k)) { e.preventDefault(); next(); }
     else if (['arrowleft', 'arrowup', 'pageup', 'backspace'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'f') toggleFs();
+    else if ((k === 'g' || k === 'x') && SLIDES[st.i].onCmd && st.el) SLIDES[st.i].onCmd(st.el, k === 'g' ? 'giusto' : 'sbagliato');
     else if ((k === 's' || k === 'n') && SLIDES[st.i].isVerdict && st.el) { st.step = 1; pickVerdict(st.el, k === 's' ? 'si' : 'no'); reportState(); }
     else if (k === 'home') go(0);
   });
@@ -767,6 +769,8 @@
         return;
       }
       st.pin = pin; st.linked = true; store.set(PIN_STORE, pin);
+    // Chiave per la musica cifrata (FE!N, Milionario)
+      sb().rpc('regia_media_key', { p_key: pin }).then(({ data }) => { if (data && window.GALA_MEDIA) window.GALA_MEDIA.setKey(data); }).catch(() => {});
     }
     toggleFs();
     startEl.hidden = true;

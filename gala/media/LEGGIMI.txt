@@ -1,4 +1,7 @@
-Qui vanno i video della presentazione:
+Qui vanno i video e la musica della presentazione:
 - inno.mp4 (inno con sottotitoli)
 - app-showcase.mp4 (video dell'app)
-Le canzoni protette (FE!N ecc.) NON vanno qui: il repo è pubblico.
+- mercoledi-nessuno-scherza.mp3 (canzone nostra, fatta con Suno)
+La cartella x/ contiene canzoni protette e foto riservate CIFRATE (AES-GCM).
+La chiave sta su Supabase (tabella gala_media_key) e arriva solo con il PIN regia.
+Mai mettere qui file protetti o foto in chiaro: il repo è pubblico.

@@ -96,6 +96,18 @@
 .fio p { margin: 0; font-size: 46px; line-height: 1.3; color: var(--muted); }
 .fio-btn { margin-top: 20px; }
 
+/* Risposta giusta / sbagliata sui fioretti */
+.quiz { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; opacity: 0; pointer-events: none; z-index: 5; transition: opacity .4s ease; }
+.quiz.ok { background: radial-gradient(circle, rgba(61,220,132,.32), transparent 70%), rgba(5,6,7,.97); }
+.quiz.ko { background: radial-gradient(circle, rgba(255,107,107,.32), transparent 70%), rgba(5,6,7,.97); }
+.quiz.show { opacity: 1; }
+.quiz-e { font-size: 220px; line-height: 1; }
+.quiz-t { font-weight: 800; font-size: 140px; letter-spacing: -.05em; }
+.quiz.ok .quiz-t { color: #3DDC84; }
+.quiz.ko .quiz-t { color: #FF6B6B; }
+.quiz.show .quiz-e { animation: rapPop .6s cubic-bezier(.2,1.6,.4,1) both; }
+.quiz.ko.show { animation: winShake .5s ease-out; }
+
 /* ---------- Spegnete le luci ---------- */
 .luci { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; text-align: center; }
 .luci-ic { font-size: 160px; line-height: 1; filter: grayscale(1) brightness(.6); animation: flicker 2.4s steps(1) infinite; }

@@ -967,3 +967,10 @@ body.ga-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .ga, .ga-siren, .ga-modal, .ga-card { animation: none; }
 }
+
+/* Telecomando: giusto / sbagliato sui fioretti */
+.remote-quiz { display: flex; flex-direction: column; gap: 10px; }
+.remote-quiz-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.remote-quiz .remote-btn { min-height: 64px; font-size: 18px; }
+.remote-btn.quiz-ok { background: rgba(61,220,132,.16); color: #3DDC84; border-color: rgba(61,220,132,.4); }
+.remote-btn.quiz-ko { background: rgba(255,107,107,.14); color: #FF8F8F; border-color: rgba(255,107,107,.4); }

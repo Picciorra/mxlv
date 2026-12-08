@@ -6,6 +6,43 @@
   // ---------------------------------------------------------------
   // Audio della serata: file scelti dal computer, salvati in IndexedDB
   // ---------------------------------------------------------------
+  // Musica e foto "riservate": stanno nel repo cifrate (AES-GCM). La chiave arriva da Supabase
+  // solo dopo il PIN regia, così la presentazione è autonoma ma i file non sono leggibili da fuori.
+  const media = (() => {
+    const FILES = {
+      fein: ['gala/media/x/fein.bin', 'audio/mpeg'],
+      milionario: ['gala/media/x/sigla.bin', 'audio/mpeg'],
+      esatta: ['gala/media/x/esatta.bin', 'audio/mpeg'],
+    };
+    let keyP = null; let resolveKey; const waitKey = new Promise((r) => { resolveKey = r; });
+    const cache = {};
+    function setKey(b64) {
+      if (!b64 || keyP) return;
+      try {
+        const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        keyP = crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+        resolveKey(keyP);
+        Object.keys(FILES).forEach((n) => url(n)); // le scarica e decifra subito, così sono pronte
+      } catch (e) { /* niente */ }
+    }
+    const has = (n) => !!FILES[n];
+    const ready = () => !!keyP;
+    function url(n, { wait = false } = {}) {
+      if (!FILES[n]) return Promise.resolve(null);
+      if (cache[n]) return cache[n];
+      if (!keyP && !wait) return Promise.resolve(null);
+      cache[n] = (async () => {
+        const k = await (keyP || waitKey);
+        const buf = await (await fetch(FILES[n][0], { cache: 'force-cache' })).arrayBuffer();
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+        return URL.createObjectURL(new Blob([plain], { type: FILES[n][1] }));
+      })().catch(() => { delete cache[n]; return null; });
+      return cache[n];
+    }
+    return { setKey, url, has, ready };
+  })();
+  window.GALA_MEDIA = media;
+
   const jingles = (() => {
     const urls = {}; const players = {};
     // Canzoni nostre (Suno): stanno nel repo e partono senza sceglierle
@@ -20,8 +57,12 @@
     const tx = async (mode, fn) => { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction('f', mode); const q = fn(t.objectStore('f')); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }); };
     async function load(key) {
       if (urls[key]) return urls[key];
+      if (media.has(key) && media.ready()) { const u = await media.url(key); if (u) return (urls[key] = u); }
       try { const blob = await tx('readonly', (s) => s.get(key)); if (blob) urls[key] = URL.createObjectURL(blob); } catch (e) { /* niente */ }
-      return urls[key] || BUNDLED[key] || null;
+      if (urls[key]) return urls[key];
+      if (BUNDLED[key]) return BUNDLED[key];
+      if (media.has(key)) { const u = await media.url(key); if (u) urls[key] = u; }
+      return urls[key] || null;
     }
     function pick(key) {
       return new Promise((ok) => {
@@ -35,9 +76,11 @@
         inp.click();
       });
     }
+    const LOOP = { milionario: true };
     async function play(key, { restart = true } = {}) {
       const u = await load(key); if (!u) return false;
       const a = players[key] || (players[key] = new Audio(u));
+      a.loop = !!LOOP[key];
       if (a.src !== u) a.src = u;
       if (restart) a.currentTime = 0;
       a.play().catch(() => {});
@@ -64,11 +107,11 @@
         b.classList.toggle('missing', !has);
         b.classList.toggle('on', jingles.playing(key));
         b.querySelector('.jg-ic').textContent = jingles.playing(key) ? '❚❚' : '▶';
-        b.querySelector('.jg-s').textContent = has ? 'tasto M' : 'Scegli il file audio';
+        b.querySelector('.jg-s').textContent = has ? 'tasto M' : (media.has(key) ? 'Serve il PIN regia' : 'Scegli il file audio');
       };
       b.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (!(await jingles.load(key))) { await jingles.pick(key); paint(); return; }
+        if (!(await jingles.load(key))) { if (!media.has(key)) await jingles.pick(key); paint(); return; }
         if (jingles.playing(key)) jingles.stop(key); else await jingles.play(key);
         paint();
       });
@@ -99,13 +142,14 @@
         <header class="aw-head">${E(id + '.eyebrow', esc(eyebrow), 'div', 'eyebrow accent')}${E(id + '.titolo', esc(title), 'h2')}</header>
         <div class="aw-stage">
           <div class="aw-intro">🏆</div>
-          ${list.map((a, i) => `<div class="aw-card${a.img ? ' has-img' : ''}" data-k="${i}">${a.img ? `<img class="aw-pic" src="${a.img}" alt="">` : ''}
+          ${list.map((a, i) => `<div class="aw-card${a.img ? ' has-img' : ''}" data-k="${i}">${a.img ? `<img class="aw-pic" data-media="${a.img}" alt="">` : ''}
             <div class="aw-num">${i + 1} di ${list.length}${a.prize ? '<span class="aw-prize">🎁 Con premio</span>' : ''}</div>
             ${E(`${id}.c${i}`, esc(a.c), 'h3', 'aw-cat')}
           </div>`).join('')}
         </div>
         <div class="aw-strip">${list.map((a, i) => `<div class="aw-chip" data-k="${i}"><b>${esc(a.c)}</b></div>`).join('')}</div>
       </div>`,
+      onEnter: (el) => el.querySelectorAll('img[data-media]').forEach(async (img) => { const u = await media.url(img.dataset.media, { wait: true }); if (u && img.isConnected) img.src = u; }),
       onStep: (el, step, from) => {
         const k = Math.ceil(step / 2) - 1; const open = step > 0 && step % 2 === 0;
         el.querySelector('.aw-intro').classList.toggle('gone', step > 0);
@@ -274,15 +318,35 @@
         ${E('fioretti-scrivi.testo', 'Scrivete il vostro fioretto per il 2027.<br>Nome in alto, piegatelo e consegnatelo.', 'p')}
       </div>`
     };
+    // Lettura dei fioretti stile Milionario: sigla in sottofondo (M o telecomando),
+    // risposta giusta (G) o sbagliata (X) anche dal telecomando: la sigla si ferma e parte l'effetto.
+    function verdetto(el, ok) {
+      jingles.stop('milionario');
+      const box = el.querySelector('.quiz'); if (!box) return;
+      box.className = 'quiz ' + (ok ? 'ok' : 'ko');
+      box.querySelector('.quiz-t').textContent = ok ? 'Risposta esatta!' : 'Risposta sbagliata';
+      box.querySelector('.quiz-e').textContent = ok ? '✅' : '❌';
+      void box.offsetWidth; box.classList.add('show');
+      if (ok) jingles.play('esatta').then((p) => { if (!p) fx().fanfare(); });
+      else { fx().thud(); later(el, 350, () => fx().womp()); }
+      clearTimeout(box._t); box._t = setTimeout(() => box.classList.remove('show'), 4500);
+    }
     const lettura = {
-      id: 'fioretti-lettura', title: 'La lettura dei fioretti (tasto M = musica)', kind: 'fio', render: () => `<div class="fio">
+      id: 'fioretti-lettura', title: 'La lettura dei fioretti (M sigla, G giusto, X sbagliato)', kind: 'fio', quiz: true, render: () => `<div class="fio">
         <div class="fio-ic" aria-hidden="true">📜</div>
         ${E('fioretti-lettura.eyebrow', 'I fioretti 2027', 'div', 'eyebrow accent')}
         ${E('fioretti-lettura.titolo', 'La lettura dei fioretti', 'h2')}
         ${E('fioretti-lettura.testo', 'Sarà la volta buona?', 'p')}
-        <div class="fio-btn">${audioBtn('milionario', 'Il milionario')}</div>
+        <div class="fio-btn">${audioBtn('milionario', 'Sigla del Milionario')}</div>
+        <div class="quiz" aria-live="polite"><span class="quiz-e"></span><span class="quiz-t"></span></div>
       </div>`,
-      onEnter: (el) => bindAudio(el)
+      onEnter: (el) => bindAudio(el),
+      onLeave: () => { jingles.stop('milionario'); jingles.stop('esatta'); },
+      onCmd: (el, cmd) => {
+        if (cmd === 'giusto') verdetto(el, true);
+        else if (cmd === 'sbagliato') verdetto(el, false);
+        else if (cmd === 'sigla') { if (jingles.playing('milionario')) jingles.stop('milionario'); else { jingles.stop('esatta'); jingles.play('milionario', { restart: false }); } }
+      }
     };
     const ultima = awards('ultima', 'L\'ultima premiazione', 'I fioretti 2026', [
       { c: 'Mr. Consistenza', prize: true },

@@ -150,7 +150,7 @@
     FIN.ultima,
 
     // Chiusura
-    { id: 'riepilogo', title: 'Riepilogo delle votazioni', kind: 'recap', render: () => `<div class="inner">${E('riepilogo.titolo', 'Cosa abbiamo deciso', 'h2')}<div class="recap-list" id="recap"></div></div>` },
+    { id: 'riepilogo', title: 'Riepilogo delle votazioni', kind: 'recap', render: () => `<div class="inner">${E('riepilogo.eyebrow', 'Gran Galà 2026', 'div', 'eyebrow accent')}${E('riepilogo.titolo', 'Cosa abbiamo deciso', 'h2')}<div class="bento-view"><div class="bento" id="recap"></div></div></div>` },
     { id: 'chiusura', title: 'Chiusura', kind: 'end', render: () => `<div class="inner">${E('chiusura.eyebrow', 'Stagione 2026, chiusa', 'div', 'eyebrow accent')}<h2>${E('chiusura.riga1', 'Ci vediamo')}<br><span data-edit="chiusura.riga2">mercoledì.</span></h2>${E('chiusura.saluto', 'Buon Natale, Rembrandts.', 'p')}</div>` }
   ];
   SLIDES.forEach((s, i) => { s.index = i; s.steps = s.steps || (s.kind === 'poll' ? 1 : 0); });
@@ -582,20 +582,54 @@
     if (i >= 0) reveal();
   }
 
+  // ?demo nell'indirizzo: dati finti per provare il riepilogo senza votazioni vere
+  if (/[?&]demo\b/.test(location.search)) {
+    window.GALA_DEMO_RECAP = () => {
+      let id = 1; st.polls = []; st.votes = [];
+      const names = ['Simone', 'Gianluca', 'Fabrizio', 'Filippo', 'Davide', 'Mattia', 'Elia', 'Giacomo', 'Lorenzo', 'Cesare'];
+      SLIDES.filter((x) => x.poll).forEach((x) => {
+        const row = { id: id++, question: x.poll.q, options: x.poll.options, status: 'closed' }; st.polls.push(row);
+        names.forEach((v, k) => { if (x.only && v !== x.only) return; st.votes.push({ poll_id: row.id, voter: v, choice: (k * 7 + row.id) % 3 % x.poll.options.length }); });
+      });
+      paintRecap();
+    };
+  }
+  // Riepilogo a bento: una card per votazione chiusa, la griglia scorre da sola in orizzontale.
   function paintRecap() {
     const box = document.getElementById('recap'); if (!box) return;
-    const items = SLIDES.filter((s) => s.poll).map((s) => {
+    const items = SLIDES.filter((s) => s.poll && s.id !== 'prova').map((s) => {
       const row = pollRow(s);
       if (!row || row.status !== 'closed') return null;
       const { counts, n } = tally(row, s);
-      if (!n) return { q: s.poll.q, a: 'Nessun voto', none: true, n: 0 };
+      const base = { s, q: s.poll.q, tag: s.people ? 'Rembrandt Awards' : (s.poll.tag || 'Votazione'), e: s.poll.e || (s.id === 'mvp' ? '👑' : '🗳️') };
+      if (!n) return { ...base, a: 'Nessun voto', none: true, n: 0, pct: 0 };
       const max = Math.max(...counts);
       const top = row.options.filter((_, i) => counts[i] === max);
-      return { q: s.poll.q, a: top.length > 1 ? 'Pareggio tra ' + top.join(' e ') : top[0], n };
+      return { ...base, a: top.length > 1 ? 'Pareggio: ' + top.join(' e ') : top[0], tie: top.length > 1, who: top.length === 1 && s.people ? top[0] : null, n, max, pct: Math.round((max / n) * 100) };
     }).filter(Boolean);
-    box.innerHTML = items.length
-      ? items.map((it) => `<div class="recap-item"><span class="q">${esc(it.q)}</span><span class="a${it.none ? ' none' : ''}">${esc(it.a)}</span>${it.n ? `<span class="n">${it.n} voti</span>` : ''}</div>`).join('')
-      : '<p class="recap-empty">Nessuna votazione chiusa, per ora.</p>';
+    if (!items.length) { box.innerHTML = '<p class="recap-empty">Nessuna votazione chiusa, per ora.</p>'; return; }
+    box.innerHTML = items.map((it, k) => {
+      const size = it.s.id === 'mvp' ? 'hero' : it.who ? 'tall' : it.a.length > 22 ? 'wide' : '';
+      return `<article class="bc ${size}${it.none ? ' none' : ''}" style="--d:${k * 70}ms">
+        <header class="bc-h"><span class="bc-e">${it.e}</span><span class="bc-tag">${esc(it.tag)}</span></header>
+        <p class="bc-q">${esc(it.q)}</p>
+        ${it.who ? `<div class="bc-face">${avatar(it.who)}</div>` : ''}
+        <b class="bc-a">${esc(it.a)}</b>
+        ${it.n ? `<div class="bc-meter"><i style="width:${it.pct}%"></i></div><span class="bc-n">${it.tie ? '' : it.pct + '% · '}${it.max} su ${it.n} voti</span>` : ''}
+      </article>`;
+    }).join('');
+    // scorrimento orizzontale continuo, avanti e indietro, con una pausa ai bordi
+    const view = box.parentElement;
+    if (box._anim) box._anim.cancel();
+    requestAnimationFrame(() => {
+      const over = box.scrollWidth - (view.clientWidth - 240);
+      if (over <= 0 || reduced()) return;
+      const ms = Math.max(6000, over * 9);
+      box._anim = box.animate([
+        { transform: 'translateX(0)', offset: 0 }, { transform: 'translateX(0)', offset: 0.1 },
+        { transform: `translateX(${-over}px)`, offset: 0.9 }, { transform: `translateX(${-over}px)`, offset: 1 }
+      ], { duration: ms * 1.25, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    });
   }
 
   // ===================================================================

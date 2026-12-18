@@ -1572,6 +1572,106 @@ function renderRegolamento() {
 }
 
 // =====================================================================
+// Classifica secretata fino al Galà: sfocata, si apre con la password.
+// Nel repo c'e' solo l'impronta SHA-256 della password, non la password.
+// Dopo la fine del Galà (GALA_END) si sblocca da sola per tutti.
+// =====================================================================
+
+const LOCK_HASH = 'de1bc151d58836684c5dc3c719d9649ab7e4e47ec00dd9fc33870267e932de33';
+const LOCK_KEY = 'mxlv-classifica-sbloccata';
+
+function clsLocked() {
+  if (new Date() >= GALA_END) return false;
+  try { return localStorage.getItem(LOCK_KEY) !== LOCK_HASH; } catch { return true; }
+}
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function shuffle(a) {
+  const r = [...a];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+
+function startLockTimer() {
+  const cd = document.getElementById('lock-cd');
+  if (!cd) return;
+  const tick = () => {
+    const ms = GALA_AT - new Date();
+    if (ms <= 0) { cd.innerHTML = '<span class="lock-live">Il Galà è iniziato</span>'; return; }
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    cd.innerHTML = [[d, 'G'], [pad(h), 'H'], [pad(m), 'M'], [pad(sec), 'S']].map(([v, u]) => `<span class="lock-num">${v}</span><span class="lock-unit">${u}</span>`).join('');
+    cd.setAttribute('aria-label', `Mancano ${d} giorni, ${h} ore e ${m} minuti al Galà`);
+  };
+  tick();
+  countdownTimer = setInterval(() => { if (!document.getElementById('lock-cd')) { clearInterval(countdownTimer); return; } tick(); }, 1000);
+}
+
+function renderLock(data) {
+  // Dietro la sfocatura ci sono le facce in ordine casuale e numeri finti: niente spoiler nemmeno a strizzare gli occhi.
+  const people = shuffle(data && data.roster && data.roster.length ? data.roster : Array.from({ length: 9 }, (_, i) => String(i)));
+  const face = (n) => (data && data.roster && data.roster.includes(n) ? avatar(n) : '<span class="initials">?</span>');
+  const pod = (n, cls, pos) => `<div class="pod ${cls}">${face(n)}<span class="name">?????</span><span class="ar">??,?%</span><div class="block">${pos}</div></div>`;
+  const rows = people.slice(3).map((n, i) => `
+    <div class="row"><div class="col-pos"><span class="pos">${i + 4}</span></div>
+      <div class="col-name">${face(n)}<div class="who"><span class="name">??????? ?????</span><span class="sub">?? presenze</span></div></div>
+      <span class="col-ar">??,?%</span></div>`).join('');
+
+  $content.innerHTML = `
+    <div class="title-block"><h1>Classifica</h1><p class="muted">Secretata fino al Gran Galà</p></div>
+    <div class="lock-wrap">
+      <div class="lock-ghost" aria-hidden="true">
+        <section class="podium">${pod(people[1], 'second', 2)}${pod(people[0], 'first', 1)}${pod(people[2], 'third', 3)}</section>
+        <section class="list">${rows}</section>
+      </div>
+      <section class="lock-card" aria-labelledby="lock-title">
+        <div class="lock-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+        <span class="lock-kicker">Top secret</span>
+        <h2 class="lock-title" id="lock-title">Il verdetto si svela al Galà</h2>
+        <p class="lock-text">La stagione è chiusa, la classifica pure. Si apre il 23 dicembre al MISHA, davanti a tutti.</p>
+        <div class="lock-cd" id="lock-cd" role="timer"></div>
+        <form class="lock-form" id="lock-form" autocomplete="off">
+          <input class="lock-input" id="lock-pass" type="password" placeholder="Password" aria-label="Password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+          <button class="lock-btn" type="submit">Sblocca</button>
+        </form>
+        <p class="lock-err" id="lock-err" role="alert"></p>
+      </section>
+    </div>`;
+
+  startLockTimer();
+
+  const form = document.getElementById('lock-form');
+  const input = document.getElementById('lock-pass');
+  const err = document.getElementById('lock-err');
+  const card = $content.querySelector('.lock-card');
+  const fails = ['Password sbagliata.', 'Ancora no.', 'Neanche.', 'Fidati, aspetta il 23.', 'Ok, ci stai provando davvero.'];
+  let tries = 0;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const guess = input.value.trim().toLowerCase();
+    if (!guess) return;
+    let h = '';
+    try { h = await sha256(guess); } catch { /* crypto non disponibile */ }
+    if (h === LOCK_HASH) {
+      try { localStorage.setItem(LOCK_KEY, LOCK_HASH); } catch { /* modalita' privata: vale solo finche' resti qui */ }
+      unlockedNow = true;
+      input.blur();
+      render();
+      return;
+    }
+    err.textContent = fails[Math.min(tries++, fails.length - 1)];
+    input.value = '';
+    card.classList.remove('ga-shake'); void card.offsetWidth; card.classList.add('ga-shake');
+    try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch { /* niente */ }
+  });
+}
+let unlockedNow = false;
+
+// =====================================================================
 // Navigazione e stato
 // =====================================================================
 
@@ -1609,6 +1709,13 @@ function render() {
   });
 
   paintGalaAlert(route);
+
+  if (route.tab === 'classifica' && clsLocked() && !unlockedNow) {
+    // Gia' a schermo: non ridisegnare, se no si perde quello che stai scrivendo.
+    if (!$content.querySelector('.lock-wrap')) { renderLock(state.data); }
+    else startLockTimer();
+    return;
+  }
 
   if (route.static) { route.view(state.data, route.arg); return; }
 

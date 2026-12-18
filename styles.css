@@ -974,3 +974,58 @@ body.ga-lock { overflow: hidden; }
 .remote-quiz .remote-btn { min-height: 64px; font-size: 18px; }
 .remote-btn.quiz-ok { background: rgba(61,220,132,.16); color: #3DDC84; border-color: rgba(61,220,132,.4); }
 .remote-btn.quiz-ko { background: rgba(255,107,107,.14); color: #FF8F8F; border-color: rgba(255,107,107,.4); }
+
+/* Classifica secretata fino al Galà */
+.lock-wrap { position: relative; min-height: 560px; }
+.lock-ghost {
+  display: flex; flex-direction: column; gap: 16px;
+  filter: blur(9px) saturate(.7);
+  opacity: .55;
+  pointer-events: none; user-select: none;
+  transform: scale(1.02);
+}
+.lock-card {
+  position: absolute; left: 0; right: 0; top: 120px;
+  margin: 0 auto; max-width: 360px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  text-align: center;
+  padding: 26px 20px 22px;
+  background: rgba(22, 25, 30, .88);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.lock-icon {
+  width: 56px; height: 56px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(198, 242, 78, .12); color: var(--accent);
+  animation: lockPulse 2.4s ease-in-out infinite;
+}
+@keyframes lockPulse { 50% { box-shadow: 0 0 0 10px rgba(198, 242, 78, 0); transform: scale(1.06); } 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 242, 78, .35); } }
+.lock-kicker { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.lock-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1; text-transform: uppercase; }
+.lock-text { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.4; }
+.lock-cd { display: flex; align-items: baseline; justify-content: center; gap: 3px; margin: 6px 0 4px; min-height: 44px; }
+.lock-num { font-family: var(--display); font-weight: 800; font-size: 44px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.lock-unit { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--muted); margin-right: 8px; }
+.lock-unit:last-child { margin-right: 0; }
+.lock-live { font-family: var(--display); font-weight: 800; font-size: 28px; color: var(--accent); text-transform: uppercase; }
+.lock-form { display: flex; gap: 8px; width: 100%; }
+.lock-input {
+  flex: 1; min-width: 0;
+  height: 48px; padding: 0 14px;
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 12px;
+  font: 600 16px var(--body); letter-spacing: .04em;
+}
+.lock-input:focus { outline: none; border-color: var(--accent); }
+.lock-btn {
+  height: 48px; padding: 0 18px;
+  border: 0; border-radius: 12px;
+  background: var(--accent); color: #0D0F12;
+  font: 700 17px var(--display); text-transform: uppercase; letter-spacing: .04em;
+  cursor: pointer;
+}
+.lock-btn:active { transform: scale(.97); }
+.lock-err { margin: 0; min-height: 18px; font-size: 14px; font-weight: 600; color: var(--down); }

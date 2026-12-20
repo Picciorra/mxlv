@@ -18,6 +18,7 @@
       sicko: ['gala/media/x/sicko.bin', 'audio/mpeg'],
       champions: ['gala/media/x/champions.bin', 'audio/mpeg'],
       tarantella: ['gala/media/x/tarantella.bin', 'audio/mp4'],
+      titanium: ['gala/media/x/titanium.bin', 'audio/mpeg'],
     };
     let keyP = null; let resolveKey; const waitKey = new Promise((r) => { resolveKey = r; });
     const cache = {};
@@ -260,8 +261,8 @@
       { pos: 6, p: 'Mattia Piccinelli', zona: 'mid' },
       { pos: 5, p: 'Simone Biondo', zona: 'mid' },
       { pos: 4, p: 'Lorenzo Vaccari', zona: 'mid' },
-      { pos: 3, p: 'Elia Salardi', zona: 'podio', song: 'sicko', items: [['☂️', 'Premio', 'Ombrello Rembrandts'], ['🟠', 'Premio', 'Una giustificazione']] },
-      { pos: 2, p: 'Davide Molinaro', zona: 'podio', song: 'invincible', items: [['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
+      { pos: 3, p: 'Elia Salardi', zona: 'podio', song: 'sicko', items: [['🥉', 'Premio', 'Medaglia'], ['☂️', 'Premio', 'Ombrello Rembrandts'], ['🟠', 'Premio', 'Una giustificazione']] },
+      { pos: 2, p: 'Davide Molinaro', zona: 'podio', song: 'invincible', items: [['🥈', 'Premio', 'Medaglia'], ['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
       { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
     ];
     // La classifica in due tempi: dal 10° al 4°, poi (dopo "Spegnete le luci") 3° e 2°.

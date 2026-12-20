@@ -226,9 +226,9 @@
     // ---------------------------------------------------------------
     // MC Manu: le parole chiave galleggiano, a ogni clic ne esce una in grande
     // ---------------------------------------------------------------
-    const RAP = ['Baccalà', 'Seghe', 'Zietto', 'Pompino', 'Polizia', 'Gallo Belotti', 'Malese', 'Badabim Badabum', 'Beltrans', 'Maurizio'];
+    const RAP = ['Baccalà', 'Seghe', 'Zietto', 'Pompino', 'Polizia', 'Gallo Belotti', 'Malese', 'Badabim Badabum', 'Beltrans', 'Maurizio', 'Gian Giacomo Magnani', 'Peppe Amara', 'Figa', 'Pieve Nonantola', 'Fottuto', 'Sborra'];
     // Posizioni a mano (x, y in %), così le parole lunghe non si sovrappongono
-    const RAP_POS = [[3, 2], [40, 8], [76, 2], [8, 28], [44, 32], [68, 24], [3, 56], [30, 60], [74, 54], [48, 84]];
+    const RAP_POS = [[2, 0], [70, 40], [64, 0], [6, 20], [34, 20], [56, 20], [46, 40], [2, 40], [8, 60], [14, 80], [22, 0], [30, 60], [86, 0], [62, 60], [44, 80], [72, 80]];
     const ORDER = RAP.map((_, i) => i); // escono nell'ordine scelto da Mattia
     const rap = {
       id: 'manurap', title: 'MC Manu', kind: 'rap', steps: RAP.length,

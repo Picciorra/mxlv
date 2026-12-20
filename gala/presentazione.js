@@ -132,7 +132,7 @@
       { c: 'Il più Threesommato', prize: true },
       { c: 'Fidanzato dell\'anno', prize: true }
     ]),
-    { id: 'topchiamata', title: 'Award da votare: Top chiamata', kind: 'poll', people: true, poll: { q: 'Top chiamata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '📞', ctx: 'Chi ha fatto la chiamata più bella del 2026? In palio un premio 🎁' } },
+    { id: 'topchiamata', title: 'Award da votare: Top chiamata', kind: 'poll', poll: { q: 'Top chiamata dell\'anno', options: ['Rap Battle @Red Lion', 'Escape Room Clown Decapitati', 'Basket @Corlo Arena', 'Corn Hole @Laguna Lou', 'VR Zombie', 'Lezione Aikido', 'SCAB Celtica'], tag: 'Rembrandt Awards · da votare', e: '📞', ctx: 'Qual è stata la serata più bella del 2026? In palio un premio 🎁 per chi l\'ha chiamata.' } },
     FIN.rap,
     { id: 'mvp', title: 'MVP della stagione', kind: 'poll', hideLive: true, people: true, poll: { q: 'Chi è l\'MVP della stagione?', options: REMBRANDTS } },
 

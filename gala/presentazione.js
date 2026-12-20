@@ -41,7 +41,7 @@
       </div>
     </div>`;
 
-  const divider = (id, num, title) => () => `<div class="inner">${E(id + '.num', esc(num), 'div', 'num')}${E(id + '.titolo', esc(title), 'h2')}<div class="bar"></div></div>`;
+  const divider = (id, num, title) => () => `<div class="inner">${num ? E(id + '.num', esc(num), 'div', 'num') : ''}${E(id + '.titolo', esc(title), 'h2')}<div class="bar"></div></div>`;
 
   const todo = (id, act, title, note) => () => `<div class="inner">
     ${E(id + '.eyebrow', esc(act), 'div', 'eyebrow accent')}
@@ -65,20 +65,20 @@
   const FIN = window.GALA_FINALE({ E, esc, avatar });
 
   const SLIDES = [
-    // Atto 1 - Apertura
+    // Sezione: Apertura
     { id: 'copertina', title: 'Copertina', kind: 'cover', render: cover('copertina') },
     { id: 'inno', title: 'Inno ufficiale', kind: 'video', black: true, video: true, render: video('gala/media/inno.mp4', 'Inno ufficiale') },
     { id: 'brindisi', title: 'Brindisi ai Rembrandts', kind: 'cover', render: cover('brindisi', 'Brindisi ai Rembrandts', '<div class="cheers" aria-hidden="true"><span>🥂</span><span>🍾</span><span>🥂</span></div>') },
 
-    // Atto 2 - La stagione
-    { id: 'atto2', title: 'Atto 2 - La stagione', kind: 'divider', render: divider('atto2', 'Atto 2', 'La stagione') },
+    // Sezione: La stagione
+    { id: 'atto2', title: 'La stagione', kind: 'divider', render: divider('atto2', '', 'La stagione') },
     ...(window.GALA_ATTO2 ? window.GALA_ATTO2({ E, esc, avatar }) : []),
 
-    // Atto 3 - Oscar
-    { id: 'atto3', title: 'Atto 3 - Oscar del Mercoledì', kind: 'divider', render: divider('atto3', 'Atto 3', 'Oscar del Mercoledì') },
+    // Sezione: Oscar
+    { id: 'atto3', title: 'Oscar del Mercoledì', kind: 'divider', render: divider('atto3', '', 'Oscar del Mercoledì') },
     FIN.oscar,
 
-    // Atto 4 - L'app
+    // Sezione: L'app
     { id: 'novita', title: 'La grande novità', kind: 'keynote', black: true, steps: 3, render: () => `
       <div class="lines">
         <p class="kl small" data-at="1" data-edit="novita.riga1">Prima di andare avanti.</p>
@@ -116,8 +116,8 @@
     { id: 'reg9', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se l\'ultimo si ritira, il penultimo diventa ultimo?', options: ['Sì, si scala tutto', 'No, la penitenza dell\'ultimo salta'], tag: 'Ritiro', e: '🦈' } },
     { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, con un piccolo bonus in classifica', 'Sì, ma solo per un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
 
-    // Atto 5 - Rembrandt Awards
-    { id: 'atto5', title: 'Atto 5 - Rembrandt Awards', kind: 'divider', render: divider('atto5', 'Atto 5', 'Rembrandt Awards') },
+    // Sezione: Rembrandt Awards
+    { id: 'atto5', title: 'Rembrandt Awards', kind: 'divider', render: divider('atto5', '', 'Rembrandt Awards') },
     FIN.awards('awards1', 'Rembrandt Awards', 'Rembrandt Awards · senza premio', [
       { c: 'Sesso con ragazza morta' },
       { c: 'Ubriacone dell\'anno' },
@@ -136,15 +136,15 @@
     FIN.rap,
     { id: 'mvp', title: 'MVP della stagione', kind: 'poll', hideLive: true, people: true, poll: { q: 'Chi è l\'MVP della stagione?', options: REMBRANDTS, ctx: 'In palio l\'Arbre Magique 🌲' } },
 
-    // Atto 6 - Premiazione
-    { id: 'atto6', title: 'Atto 6 - Premiazione', kind: 'divider', render: divider('atto6', 'Atto 6', 'La classifica') },
+    // Sezione: Premiazione
+    { id: 'atto6', title: 'Premiazione', kind: 'divider', render: divider('atto6', '', 'La classifica') },
     FIN.premiazione,
     FIN.luci,
     FIN.podio,
     FIN.primo,
 
-    // Atto 7 - Fioretti
-    { id: 'atto7', title: 'Atto 7 - Fioretti', kind: 'divider', render: divider('atto7', 'Atto 7', 'I fioretti') },
+    // Sezione: Fioretti
+    { id: 'atto7', title: 'Fioretti', kind: 'divider', render: divider('atto7', '', 'I fioretti') },
     FIN.scrivi,
     FIN.lettura,
     FIN.ultima,
@@ -655,6 +655,22 @@
     }
   }
 
+  // Barra discreta attaccata al bordo basso: dove siamo, con i punti delle sezioni (per nome)
+  const SEZIONI = [['copertina', 'Apertura'], ['atto2', 'La stagione'], ['atto3', 'Oscar'], ['novita', 'L\'app'], ['regolamento', 'Regolamento'], ['atto5', 'Rembrandt Awards'], ['atto6', 'Classifica'], ['atto7', 'Fioretti']]
+    .map(([id, name]) => ({ k: SLIDES.findIndex((x) => x.id === id), name })).filter((x) => x.k >= 0);
+  const rail = document.createElement('div');
+  rail.className = 'rail'; rail.setAttribute('aria-hidden', 'true');
+  const railPct = (k) => ((k / Math.max(1, SLIDES.length - 1)) * 100).toFixed(2) + '%';
+  rail.innerHTML = `<div class="rail-fill"></div>${SEZIONI.map((x) => `<span class="rail-pt" style="left:${railPct(x.k)}"><b>${esc(x.name)}</b></span>`).join('')}`;
+  stage.appendChild(rail);
+  function paintRail(i) {
+    const s = SLIDES[i];
+    rail.classList.toggle('off', !!s.black || s.kind === 'cover' || s.kind === 'win');
+    rail.querySelector('.rail-fill').style.width = railPct(i);
+    const cur = SEZIONI.filter((x) => x.k <= i).pop();
+    rail.querySelectorAll('.rail-pt').forEach((p, j) => { p.classList.toggle('done', SEZIONI[j].k <= i); p.classList.toggle('now', SEZIONI[j] === cur); });
+  }
+
   function show(i, step = 0, dir = 1) {
     const prevSlide = SLIDES[st.i];
     if (prevSlide && prevSlide.kind === 'video' && st.el) { const v = st.el.querySelector('video'); if (v) v.pause(); }
@@ -683,8 +699,9 @@
     applyTexts(el);
     paintRoom(el);
     makeEditable(el);
-    stage.appendChild(el);
+    stage.insertBefore(el, rail);
     st.el = el;
+    paintRail(st.i);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
 
     if (s.kind === 'video') {

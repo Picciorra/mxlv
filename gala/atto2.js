@@ -1,4 +1,4 @@
-// Gran Galà MXLV: Atto 2, La stagione.
+// Gran Galà MXLV: La stagione.
 // Slide: numeri dell'anno, catalogo delle serate, registro (mosaico), andamento, curiosità,
 // confronto con gli anni passati, andamento di ognuno.
 // Ogni slide ha render() (stato finale, usato anche per le miniature), onEnter() e onStep()

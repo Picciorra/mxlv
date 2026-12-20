@@ -317,3 +317,11 @@ body.awake .hud { opacity: 1; pointer-events: auto; }
 .dprog-mark.now b { color: var(--accent); }
 .dprog-txt { display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 24px; font-weight: 600; color: var(--muted); order: -1; position: absolute; bottom: 30px; left: 0; right: 0; }
 @media (prefers-reduced-motion: reduce) { .slide.in .dprog-fill { animation: none; } }
+/* Barra di avanzamento discreta, attaccata al bordo basso */
+.rail { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.06); z-index: 5; pointer-events: none; transition: opacity .4s ease; }
+.rail.off { opacity: 0; }
+.rail-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); opacity: .7; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.rail-pt { position: absolute; bottom: 0; width: 2px; height: 14px; margin-left: -1px; background: rgba(255,255,255,.25); }
+.rail-pt.done { background: var(--accent); }
+.rail-pt b { position: absolute; bottom: 18px; left: 6px; white-space: nowrap; font-weight: 600; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.28); }
+.rail-pt.now b { color: var(--accent); }

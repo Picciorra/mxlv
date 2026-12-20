@@ -1,4 +1,4 @@
-// Gran Galà MXLV: Atti 5, 6 e 7 (Rembrandt Awards, MC Manu, premiazione, fioretti).
+// Gran Galà MXLV: Rembrandt Awards, classifica e fioretti (Rembrandt Awards, MC Manu, premiazione, fioretti).
 // Le canzoni protette non stanno nel repo: si scelgono dal computer la sera stessa e restano salvate nel browser.
 (() => {
   'use strict';

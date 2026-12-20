@@ -449,6 +449,6 @@
       }
     };
 
-    return [numeri, catalogo, registro, andamento, curiosita, confronto, record, mensile, ognuno];
+    return [numeri, catalogo, registro, andamento, confronto, record, mensile, ognuno];
   });
 })();

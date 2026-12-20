@@ -112,7 +112,7 @@
     { id: 'reg5', title: 'Regolamento: Ritardo', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per il ritardo?', options: ['Sì, nuova emoji ⏰', 'No, oltre i 15 minuti resta ❌', 'No, il ritardo non si punisce'], tag: 'Ritardo', e: '⏰', ctx: 'Oggi un ritardo oltre i 15 minuti vale ❌.' } },
     { id: 'reg6', title: 'Regolamento: Malattia', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per la malattia?', options: ['Sì 🤒, con una prova', 'Sì 🤒, sulla parola', 'No, vale solo 🚑'], tag: 'Malattia', e: '🤒', ctx: 'Oggi 🚑 vale solo per ricoveri, ustioni gravi o fratture.' } },
     { id: 'reg7', title: 'Regolamento: Lavoro', kind: 'poll', poll: { q: 'Sveglia prestissimo per lavoro il giorno dopo: vale ✈️?', options: ['Sì, è lavoro', 'No, è ❌', 'Solo con una prova'], tag: 'Lavoro', e: '✈️' } },
-    { id: 'reg8', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se qualcuno si ritira dal gioco, cosa succede?', options: ['Esce dalla turnazione, nessuna penalità', 'Esce e si prende la penitenza dell\'ultimo', 'Non ci si può ritirare'], tag: 'Ritiro', e: '🏳️' } },
+    { id: 'reg8', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se qualcuno si ritira dal gioco, cosa succede?', options: ['Esce dal gruppo', 'Esce e si prende la penitenza dell\'ultimo', 'Non ci si può ritirare'], tag: 'Ritiro', e: '🏳️' } },
     { id: 'reg9', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se l\'ultimo si ritira, il penultimo diventa ultimo?', options: ['Sì, si scala tutto', 'No, la penitenza dell\'ultimo salta'], tag: 'Ritiro', e: '🦈' } },
     { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, con un piccolo bonus in classifica', 'Sì, ma solo per un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
 
@@ -653,21 +653,6 @@
     }
   }
 
-  // Barra di avanzamento sui divisori: dove siamo nella serata, con le tappe degli atti.
-  function deckProgress(i) {
-    const last = Math.max(1, SLIDES.length - 1);
-    const at = (k) => ((k / last) * 100).toFixed(2);
-    const marks = SLIDES.map((x, k) => ({ x, k })).filter(({ x }) => x.kind === 'divider' && /^atto/.test(x.id));
-    const prevPct = at(Math.max(0, marks.filter(({ k }) => k < i).map(({ k }) => k).pop() ?? 0));
-    const pct = at(i);
-    return `<div class="dprog" style="--from:${prevPct}%;--to:${pct}%">
-      <div class="dprog-track"><div class="dprog-fill"></div>
-        ${marks.map(({ x, k }) => `<span class="dprog-mark${k <= i ? ' done' : ''}${k === i ? ' now' : ''}" style="left:${at(k)}%"><i></i><b>${esc(x.id.replace('atto', 'Atto '))}</b></span>`).join('')}
-      </div>
-      <div class="dprog-txt"><span>Siamo al ${Math.round(pct)}%</span><span>Slide ${i + 1} di ${SLIDES.length}</span></div>
-    </div>`;
-  }
-
   function show(i, step = 0, dir = 1) {
     const prevSlide = SLIDES[st.i];
     if (prevSlide && prevSlide.kind === 'video' && st.el) { const v = st.el.querySelector('video'); if (v) v.pause(); }
@@ -693,7 +678,6 @@
     el.className = `slide ${s.kind}${s.kind === 'poll' || s.isVerdict ? ' vote' : ''}${s.black ? ' black' : ''}`;
     el.setAttribute('aria-label', s.title);
     el.innerHTML = s.kind === 'poll' ? renderPoll(s) : s.render();
-    if (s.kind === 'divider' || s.progress) el.insertAdjacentHTML('beforeend', deckProgress(st.i));
     applyTexts(el);
     paintRoom(el);
     makeEditable(el);

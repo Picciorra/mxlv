@@ -1261,7 +1261,7 @@ function galaBody() {
   if (!me || gala.changing || !gala.voters.some((v) => v.name === me)) {
     return `<section class="section">
       <h2 class="section-title">Chi sei?</h2>
-      <p class="muted small gala-p">Scegli il tuo nome: resta legato a questo telefono, un voto a testa. I nomi già presi da un altro telefono sono spenti.</p>
+      <p class="muted small gala-p">Scegli il tuo nome: resta legato a questo telefono, un voto a testa. I nomi già presi da un altro telefono sono spenti. Se cambi nome, i voti delle votazioni aperte fatti col nome vecchio si cancellano.</p>
       ${gala.msg ? `<p class="gala-msg">${esc(gala.msg)}</p>` : ''}
       <div class="player-picker gala-who" role="group" aria-label="Scegli il tuo nome">
         ${gala.voters.map((v) => { const t = v.name !== me && gala.taken.includes(v.name); return `<button type="button" class="pick${t ? ' taken' : ''}${v.name === me ? ' on' : ''}" data-voter="${esc(v.name)}" ${t || gala.picking ? 'disabled' : ''}>${avatar(v.name)}<span>${esc(firstName(v.name))}</span></button>`; }).join('')}

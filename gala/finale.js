@@ -161,8 +161,9 @@
         <div class="aw-stage">
           <div class="aw-intro">🏆</div>
           ${list.map((a, i) => `<div class="aw-card" data-k="${i}">
-            <div class="aw-num">${i + 1} di ${list.length}${a.prize ? '<span class="aw-prize">🎁 Con premio</span>' : ''}</div>
+            <div class="aw-num">${i + 1} di ${list.length}${a.prize ? `<span class="aw-prize">${typeof a.prize === 'string' ? esc(a.prize) : '🎁 Con premio'}</span>` : ''}</div>
             ${E(`${id}.c${i}`, esc(a.c), 'h3', 'aw-cat')}
+            ${a.note ? E(`${id}.n${i}`, esc(a.note), 'div', 'aw-note') : ''}
           </div>`).join('')}
         </div>
         <div class="aw-strip">${list.map((a, i) => `<div class="aw-chip" data-k="${i}"><b>${esc(a.c)}</b></div>`).join('')}</div>
@@ -261,9 +262,9 @@
       { pos: 6, p: 'Mattia Piccinelli', zona: 'mid' },
       { pos: 5, p: 'Simone Biondo', zona: 'mid' },
       { pos: 4, p: 'Lorenzo Vaccari', zona: 'mid' },
-      { pos: 3, p: 'Elia Salardi', zona: 'podio', song: 'sicko', items: [['🥉', 'Premio', 'Medaglia'], ['☂️', 'Premio', 'Ombrello Rembrandts'], ['🟠', 'Premio', 'Una giustificazione']] },
-      { pos: 2, p: 'Davide Molinaro', zona: 'podio', song: 'invincible', items: [['🥈', 'Premio', 'Medaglia'], ['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
-      { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
+      { pos: 3, p: 'Elia Salardi', zona: 'podio', song: 'sicko', items: [['🥉', 'Premio', 'Medaglia'], ['🟠', 'Premio', 'Una giustificazione']] },
+      { pos: 2, p: 'Davide Molinaro', zona: 'podio', song: 'invincible', items: [['🥈', 'Premio', 'Medaglia'], ['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🟠', 'Premio', 'Una giustificazione']] },
+      { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['🏆', 'Premio', 'La coppa'], ['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
     ];
     // La classifica in due tempi: dal 10° al 4°, poi (dopo "Spegnete le luci") 3° e 2°.
     // Il primo ha una slide tutta sua, al buio, con FE!N.
@@ -418,8 +419,8 @@
       }
     };
     const ultima = awards('ultima', 'L\'ultima premiazione', 'I fioretti 2026', [
-      { c: 'Mr. Consistenza', prize: true, song: 'champions' },
-      { c: 'Mr. Tarallo', song: 'tarantella' }
+      { c: 'Mr. Consistenza', prize: '🏆 Coppa', song: 'champions' },
+      { c: 'Mr. Tarallo', prize: '🥨 Taralli napoletani', song: 'tarantella' }
     ]);
 
     // ---------------------------------------------------------------

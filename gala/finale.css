@@ -174,3 +174,5 @@
 .pg.max .pg-m, .pg.max .pg-d { color: #0B0D10; }
 .pg.max .pg-dot { background: #0B0D10; box-shadow: 0 0 0 8px var(--bg), 0 0 0 12px var(--accent); }
 .pg-max { margin-top: auto; align-self: flex-start; padding: 10px 18px; border-radius: 999px; background: #0B0D10; color: var(--accent); font-size: 26px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.aw-note { margin-top: 24px; font-size: 38px; line-height: 1.25; color: var(--muted); }
+.aw-note { opacity: 0; transition: opacity .8s ease .4s; } .aw-card.open .aw-note { opacity: 1; }

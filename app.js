@@ -1464,6 +1464,7 @@ function remoteBody() {
       <button type="button" class="remote-big prev" data-cmd="prev" aria-label="Slide precedente">Indietro</button>
       <button type="button" class="remote-big next" data-cmd="next" aria-label="Slide successiva">Avanti</button>
     </div>
+    <button type="button" class="remote-btn remote-mute" data-cmd="muto">🔇 Ferma la musica</button>
     ${pollCard}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>

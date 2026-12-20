@@ -1036,3 +1036,4 @@ body.ga-lock { overflow: hidden; }
 .gala-msg { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2, rgba(255,255,255,.06)); color: var(--text); font-size: 14px; }
 .remote-names-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .remote-names-list .remote-btn { flex: 0 0 auto; width: auto; padding: 8px 14px; }
+.remote-mute { width: 100%; margin-top: 10px; }

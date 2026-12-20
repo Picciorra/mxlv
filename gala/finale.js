@@ -365,6 +365,7 @@
         ${E('fioretti-scrivi.eyebrow', 'I fioretti 2027', 'div', 'eyebrow accent')}
         ${E('fioretti-scrivi.titolo', 'Prendete un foglio.', 'h2')}
         ${E('fioretti-scrivi.testo', 'Scrivete il vostro fioretto per il 2027.<br>Nome in alto, piegatelo e consegnatelo.', 'p')}
+        <div class="fio-credit">${E('fioretti-scrivi.credit', 'Direzione artistica: <b>Lorenzo Vaccari</b>', 'span')}</div>
       </div>`
     };
     // Lettura dei fioretti stile Milionario: sigla in sottofondo (M o telecomando),
@@ -386,6 +387,7 @@
         ${E('fioretti-lettura.eyebrow', 'I fioretti 2027', 'div', 'eyebrow accent')}
         ${E('fioretti-lettura.titolo', 'La lettura dei fioretti', 'h2')}
         ${E('fioretti-lettura.testo', 'Sarà la volta buona?', 'p')}
+        <div class="fio-credit">${E('fioretti-lettura.credit', 'Direzione artistica: <b>Lorenzo Vaccari</b>', 'span')}</div>
         <div class="fio-btn">${audioBtn('milionario', 'Sigla del Milionario')}</div>
         <div class="quiz" aria-live="polite"><span class="quiz-e"></span><span class="quiz-t"></span></div>
       </div>`,

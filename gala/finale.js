@@ -1,4 +1,4 @@
-// Gran Galà MXLV: Atti 5, 6 e 7 (Rembrandt Awards, Manu Rap, premiazione, fioretti).
+// Gran Galà MXLV: Atti 5, 6 e 7 (Rembrandt Awards, MC Manu, premiazione, fioretti).
 // Le canzoni protette non stanno nel repo: si scelgono dal computer la sera stessa e restano salvate nel browser.
 (() => {
   'use strict';
@@ -13,6 +13,7 @@
       fein: ['gala/media/x/fein.bin', 'audio/mpeg'],
       milionario: ['gala/media/x/sigla.bin', 'audio/mpeg'],
       esatta: ['gala/media/x/esatta.bin', 'audio/mpeg'],
+      rap: ['gala/media/x/rap.bin', 'audio/mpeg'],
     };
     let keyP = null; let resolveKey; const waitKey = new Promise((r) => { resolveKey = r; });
     const cache = {};
@@ -202,14 +203,14 @@
     };
 
     // ---------------------------------------------------------------
-    // Manu Rap: le parole chiave galleggiano, a ogni clic ne esce una in grande
+    // MC Manu: le parole chiave galleggiano, a ogni clic ne esce una in grande
     // ---------------------------------------------------------------
     const RAP = ['Baccalove', 'Biscia', 'Presenza', 'X', 'Aereo ✈️', 'Malese', 'Fottuto', 'Briscola', 'Molina', 'Cobra', 'Flep', 'Slanzi', 'Mister X', 'Squalo', 'Cena Stirata', 'Laguna Lou', 'Mercoledì', '✅'];
     const ORDER = [0, 5, 2, 10, 13, 1, 7, 4, 15, 3, 8, 12, 6, 16, 9, 14, 11, 17];
     const rap = {
-      id: 'manurap', title: 'Manu Rap', kind: 'rap', steps: RAP.length,
+      id: 'manurap', title: 'MC Manu', kind: 'rap', steps: RAP.length,
       render: () => `<div class="rap">
-        <header class="aw-head">${E('manurap.eyebrow', 'Rembrandt Awards', 'div', 'eyebrow accent')}${E('manurap.titolo', 'Manu Rap', 'h2')}</header>
+        <header class="aw-head">${E('manurap.eyebrow', 'Rembrandt Awards', 'div', 'eyebrow accent')}${E('manurap.titolo', 'MC Manu', 'h2')}</header>
         <div class="rap-cloud">${RAP.map((w, i) => `<span class="rw" data-i="${i}" style="--x:${2 + (i % 6) * 16 + ((i * 7) % 5)}%;--y:${6 + Math.floor(i / 6) * 32 + ((i * 11) % 9)}%;--d:${(i % 5) * 0.7}s;--s:${0.8 + (i % 4) * 0.18}">${esc(w)}</span>`).join('')}</div>
         <div class="rap-big" aria-live="polite"></div>
         <div class="rap-foot">${audioBtn('rap', 'La base')}</div>

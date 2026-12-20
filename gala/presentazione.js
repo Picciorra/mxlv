@@ -125,14 +125,14 @@
       { c: 'Puttaniere dell\'anno' },
       { c: 'Violento dell\'anno' },
       { c: 'Stupratore dell\'anno' },
-      { c: 'Il Blackatore dell\'anno' }
+      { c: 'Il Blackatore dell\'anno' },
+      { c: 'Il più Threesommato' }
     ]),
     { id: 'frociata', title: 'Award da votare: Top frociata', kind: 'poll', people: true, poll: { q: 'Top frociata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '🏳️‍🌈', ctx: 'In palio la Gay Card 🏳️‍🌈' } },
     FIN.awards('awards2', 'Rembrandt Awards', 'Rembrandt Awards · con premio', [
-      { c: 'Il più Threesommato', prize: true },
       { c: 'Fidanzato dell\'anno', prize: '🏆 Coppa', note: 'Dal 2027 si chiamerà Premio Emanuele Borghi', song: 'titanium' }
     ]),
-    { id: 'topchiamata', title: 'Award da votare: Top chiamata', kind: 'poll', poll: { q: 'Top chiamata dell\'anno', options: ['Rap Battle @Red Lion', 'Escape Room Clown Decapitati', 'Basket @Corlo Arena', 'Corn Hole @Laguna Lou', 'VR Zombie', 'Lezione Aikido', 'SCAB Celtica'], tag: 'Rembrandt Awards · da votare', e: '📞', ctx: 'Qual è stata la serata più bella del 2026? In palio un premio 🎁 per chi l\'ha chiamata.' } },
+    { id: 'topchiamata', title: 'Award da votare: Top chiamata', kind: 'poll', poll: { q: 'Top chiamata dell\'anno', options: ['Rap Battle @Red Lion', 'Escape Room Clown Decapitati', 'Basket @Corlo Arena', 'Corn Hole @Laguna Lou', 'VR Zombie', 'Lezione Aikido', 'SCAB Celtica'], tag: 'Rembrandt Awards · da votare', e: '📞', ctx: 'Qual è stata la serata più bella del 2026? In palio 2 giustificazioni 🟠 per il 2027 per chi l\'ha chiamata.' } },
     FIN.rap,
     { id: 'mvp', title: 'MVP della stagione', kind: 'poll', hideLive: true, people: true, poll: { q: 'Chi è l\'MVP della stagione?', options: REMBRANDTS, ctx: 'In palio l\'Arbre Magique 🌲' } },
 

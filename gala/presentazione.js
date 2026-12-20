@@ -148,6 +148,7 @@
     FIN.scrivi,
     FIN.lettura,
     FIN.ultima,
+    FIN.programma,
 
     // Chiusura
     { id: 'riepilogo', title: 'Riepilogo delle votazioni', kind: 'recap', render: () => `<div class="inner">${E('riepilogo.eyebrow', 'Gran Galà 2026', 'div', 'eyebrow accent')}${E('riepilogo.titolo', 'Cosa abbiamo deciso', 'h2')}<div class="bento-view"><div class="bento-track" id="recap"></div></div></div>` },

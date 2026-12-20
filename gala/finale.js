@@ -311,7 +311,6 @@
         <div class="luci-ic" aria-hidden="true">💡</div>
         ${E('luci.titolo', 'Spegnete le luci.', 'h2')}
         ${E('luci.testo', 'È il momento del podio.', 'p')}
-        <div class="luci-foot">${audioBtn('fein', 'FE!N per il primo')}</div>
       </div>`,
       onEnter: (el) => bindAudio(el)
     };
@@ -422,6 +421,34 @@
       { c: 'Mr. Tarallo', song: 'tarantella' }
     ]);
 
-    return { awards, oscar, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima };
+    // ---------------------------------------------------------------
+    // Il programma del 2027: le tappe escono una alla volta
+    // ---------------------------------------------------------------
+    const PROGRAMMA = [
+      { m: 'Aprile', e: '🍾', t: 'Meta Devasto', d: 'Ibiza, Mykonos, Praga, Londra, Benidorm o Cipro: si decide' },
+      { m: '1 maggio', e: '🐍', t: 'Fiera dei Serpari', d: 'A Cocullo' },
+      { m: 'Agosto', e: '🇻🇳', t: 'Vietnam', d: 'Il viaggio dell\'anno', max: true },
+      { m: 'Ottobre', e: '🍺', t: 'Oktoberfest 2.0', d: 'Il ritorno' }
+    ];
+    const programma = {
+      id: 'programma', title: 'Il programma del 2027', kind: 'prog', steps: PROGRAMMA.length,
+      render: () => `<div class="prog">
+        <header class="aw-head">${E('programma.eyebrow', 'Stagione 2027', 'div', 'eyebrow accent')}${E('programma.titolo', 'Il programma dell\'anno prossimo', 'h2')}</header>
+        <div class="prog-line">${PROGRAMMA.map((x, i) => `<div class="pg${x.max ? ' max' : ''}" data-k="${i + 1}">
+          <span class="pg-dot" aria-hidden="true"></span>
+          ${E(`programma.m${i}`, esc(x.m), 'div', 'pg-m')}
+          <div class="pg-e" aria-hidden="true">${x.e}</div>
+          ${E(`programma.t${i}`, esc(x.t), 'div', 'pg-t')}
+          ${E(`programma.d${i}`, esc(x.d), 'div', 'pg-d')}
+          ${x.max ? `<div class="pg-max">${E(`programma.max${i}`, 'Priorità MAX', 'span')}</div>` : ''}
+        </div>`).join('')}</div>
+      </div>`,
+      onStep: (el, step, from) => {
+        el.querySelectorAll('.pg').forEach((c) => c.classList.toggle('show', +c.dataset.k <= step));
+        if (step === from + 1) { const x = PROGRAMMA[step - 1]; if (x && x.max) fx().fanfare(); else fx().pop(); }
+      }
+    };
+
+    return { awards, oscar, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima, programma };
   };
 })();

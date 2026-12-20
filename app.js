@@ -1580,8 +1580,14 @@ function renderTelecomando() {
   let alive = true;
   // Anche chi tiene il telecomando vota: la scheda col suo nome sta sopra i comandi, con i colori dell'app.
   const galaReload = () => galaFetch().then(() => alive && paintGala()).catch(() => { if (alive) { gala.error = true; paintGala(); } });
+  // Presenza: anche chi tiene il telecomando si accende sulla copertina "tirate fuori il telefono".
+  const joinPresence = () => {
+    if (presence || !sbClient || !alive) return;
+    presence = sbClient.channel('gala-presenza', { config: { presence: { key: 'app-' + deviceId() } } });
+    presence.subscribe((status) => { if (status === 'SUBSCRIBED') trackMe(); });
+  };
   remoteReload = () => {
-    if (remote.pin) galaReload();
+    if (remote.pin) galaReload().then(joinPresence);
     return remoteFetch().then(() => alive && paintRemote()).catch(() => { if (alive) { remote.error = true; paintRemote(); } });
   };
   remoteStart = () => {
@@ -1604,6 +1610,7 @@ function renderTelecomando() {
     clearInterval(tick);
     document.removeEventListener('visibilitychange', onVisible);
     if (channel && sbClient) sbClient.removeChannel(channel);
+    if (presence && sbClient) { sbClient.removeChannel(presence); presence = null; }
   };
 }
 

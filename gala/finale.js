@@ -16,6 +16,7 @@
       rap: ['gala/media/x/rap.bin', 'audio/mpeg'],
       invincible: ['gala/media/x/invincible.bin', 'audio/mpeg'],
       sicko: ['gala/media/x/sicko.bin', 'audio/mpeg'],
+      champions: ['gala/media/x/champions.bin', 'audio/mpeg'],
     };
     let keyP = null; let resolveKey; const waitKey = new Promise((r) => { resolveKey = r; });
     const cache = {};
@@ -157,10 +158,14 @@
         el.querySelector('.aw-intro').classList.toggle('gone', step > 0);
         el.querySelectorAll('.aw-card').forEach((c) => { const i = +c.dataset.k; c.classList.toggle('on', i === k); c.classList.toggle('open', i === k && open); });
         el.querySelectorAll('.aw-chip').forEach((c) => { const i = +c.dataset.k; c.classList.toggle('show', i < k || (i === k && open)); });
+        // Canzone dell'award (es. Mr. Consistenza): parte quando il premio si mette a fuoco
+        list.forEach((a, i) => { if (a.song && !(i === k && open)) jingles.stop(a.song); });
         if (step === from + 1) {
-          if (open) { fx().fanfare(); } else { fx().whoosh(); let n = 0; const iv = setInterval(() => { if (!el.isConnected || ++n > 8) { clearInterval(iv); return; } fx().tick(); }, 90); }
+          if (open && list[k].song) jingles.play(list[k].song);
+          else if (open) { fx().fanfare(); } else { fx().whoosh(); let n = 0; const iv = setInterval(() => { if (!el.isConnected || ++n > 8) { clearInterval(iv); return; } fx().tick(); }, 90); }
         }
-      }
+      },
+      onLeave: () => list.forEach((a) => { if (a.song) jingles.stop(a.song); })
     });
 
     // ---------------------------------------------------------------
@@ -400,7 +405,7 @@
       }
     };
     const ultima = awards('ultima', 'L\'ultima premiazione', 'I fioretti 2026', [
-      { c: 'Mr. Consistenza', prize: true },
+      { c: 'Mr. Consistenza', prize: true, song: 'champions' },
       { c: 'Mr. Tarallo' }
     ]);
 

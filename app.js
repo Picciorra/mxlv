@@ -1196,7 +1196,7 @@ const VOTER_KEY = 'mxlv-voter';
 let sbClient = null;
 let sbLoading = null;
 let pageCleanup = null;
-const gala = { voters: [], poll: null, votes: [], error: false, loaded: false, sending: false };
+const gala = { voters: [], taken: [], poll: null, votes: [], error: false, loaded: false, sending: false, picking: false, msg: '', changing: false };
 
 function loadSupabase() {
   if (sbClient) return Promise.resolve(sbClient);
@@ -1214,15 +1214,34 @@ function loadSupabase() {
 
 function getVoter() { try { return localStorage.getItem(VOTER_KEY) || ''; } catch (e) { return ''; } }
 function setVoter(v) { try { if (v) localStorage.setItem(VOTER_KEY, v); else localStorage.removeItem(VOTER_KEY); } catch (e) { /* niente */ } }
+// Codice segreto di questo telefono: non esce mai dal telefono se non verso il database (che ne tiene solo l'hash).
+// Ogni nome appartiene a un solo telefono: così nessuno può votare al posto di un altro.
+function voteToken() {
+  try {
+    let t = localStorage.getItem('mxlv-vtoken');
+    if (!t) {
+      const a = new Uint8Array(24); crypto.getRandomValues(a);
+      t = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('mxlv-vtoken', t);
+    }
+    return t;
+  } catch (e) { return ''; }
+}
 
 async function galaFetch() {
   const sb = await loadSupabase();
+  let mineR = null; let takenR = null;
   const [vr, pr] = await Promise.all([
     gala.voters.length ? Promise.resolve({ data: gala.voters }) : sb.from('voters').select('name').order('ord'),
-    sb.from('polls').select('id,question,options,status').eq('status', 'open').maybeSingle()
-  ]);
-  if (vr.error || pr.error) throw new Error('fetch');
+    sb.from('polls').select('id,question,options,status').eq('status', 'open').maybeSingle(),
+    sb.rpc('my_voter', { p_token: voteToken() }),
+    sb.rpc('taken_voters')
+  ]).then(([a, b, c, d]) => { mineR = c; takenR = d; return [a, b]; });
+  if (vr.error || pr.error || mineR.error) throw new Error('fetch');
   gala.voters = vr.data;
+  gala.taken = (takenR.data || []).map((x) => (typeof x === 'string' ? x : x.taken_voters));
+  // Il database decide chi sei: se la regia ha liberato il nome, si torna a scegliere.
+  setVoter(mineR.data || '');
   gala.poll = pr.data;
   if (gala.poll) {
     const { data, error } = await sb.from('votes').select('voter,choice').eq('poll_id', gala.poll.id);
@@ -1239,16 +1258,17 @@ function galaBody() {
   const me = getVoter();
   if (!gala.loaded && !gala.error) return '<div class="skeleton row-skel"></div><div class="skeleton row-skel"></div>';
   if (gala.error) return '<div class="note"><span>Non riesco a collegarmi alle votazioni. Controlla la connessione e riprova.</span><button type="button" id="gala-retry">Riprova</button></div>';
-  if (!me || !gala.voters.some((v) => v.name === me)) {
+  if (!me || gala.changing || !gala.voters.some((v) => v.name === me)) {
     return `<section class="section">
       <h2 class="section-title">Chi sei?</h2>
-      <p class="muted small gala-p">Scegli il tuo nome una volta sola: serve per votare, un voto a testa.</p>
+      <p class="muted small gala-p">Scegli il tuo nome: resta legato a questo telefono, un voto a testa. I nomi già presi da un altro telefono sono spenti.</p>
+      ${gala.msg ? `<p class="gala-msg">${esc(gala.msg)}</p>` : ''}
       <div class="player-picker gala-who" role="group" aria-label="Scegli il tuo nome">
-        ${gala.voters.map((v) => `<button type="button" class="pick" data-voter="${esc(v.name)}">${avatar(v.name)}<span>${esc(firstName(v.name))}</span></button>`).join('')}
+        ${gala.voters.map((v) => { const t = v.name !== me && gala.taken.includes(v.name); return `<button type="button" class="pick${t ? ' taken' : ''}${v.name === me ? ' on' : ''}" data-voter="${esc(v.name)}" ${t || gala.picking ? 'disabled' : ''}>${avatar(v.name)}<span>${esc(firstName(v.name))}</span></button>`; }).join('')}
       </div>
     </section>`;
   }
-  const meBar = `<div class="gala-me">${avatar(me)}<span>Voti come <b>${esc(firstName(me))}</b></span><button type="button" class="gala-change" data-voter="">Cambia</button></div>`;
+  const meBar = `<div class="gala-me">${avatar(me)}<span>Voti come <b>${esc(firstName(me))}</b></span><button type="button" class="gala-change" data-voter="">Cambia</button></div>${gala.msg ? `<p class="gala-msg">${esc(gala.msg)}</p>` : ''}`;
   const p = gala.poll;
   if (!p) {
     return `${meBar}
@@ -1277,7 +1297,23 @@ function paintGala() {
   const box = document.getElementById('gala-body');
   if (!box) return;
   box.innerHTML = galaBody();
-  box.querySelectorAll('[data-voter]').forEach((b) => b.addEventListener('click', () => { setVoter(b.dataset.voter); trackMe(); paintGala(); }));
+  box.querySelectorAll('[data-voter]').forEach((b) => b.addEventListener('click', async () => {
+    const name = b.dataset.voter;
+    gala.msg = '';
+    if (!name) { gala.changing = true; paintGala(); return; } // "Cambia": torna alla scelta, il nome resta tuo finché non ne prendi un altro
+    if (gala.picking) return;
+    gala.picking = true; paintGala();
+    try {
+      const { data, error } = await sbClient.rpc('claim_voter', { p_voter: name, p_token: voteToken() });
+      if (error) throw error;
+      if (data === 'ok') { setVoter(name); gala.changing = false; }
+      else if (data === 'taken') gala.msg = `${firstName(name)} è già preso da un altro telefono. Se è il tuo nome, chiedi alla regia di liberarlo.`;
+      else if (String(data).startsWith('locked:')) { const was = String(data).slice(7); setVoter(was); gala.changing = false; gala.msg = `Hai già votato come ${firstName(was)}: da questo telefono voti solo come ${firstName(was)}.`; }
+    } catch (e) { gala.msg = 'Non riesco a salvare il nome. Riprova.'; }
+    gala.picking = false;
+    await galaFetch().catch(() => {});
+    trackMe(); paintGala();
+  }));
   const retry = box.querySelector('#gala-retry');
   if (retry) retry.addEventListener('click', () => { gala.error = false; paintGala(); galaFetch().then(paintGala).catch(() => { gala.error = true; paintGala(); }); });
   box.querySelectorAll('[data-choice]').forEach((b) => b.addEventListener('click', async () => {
@@ -1289,7 +1325,7 @@ function paintGala() {
     gala.votes = [...gala.votes.filter((v) => v.voter !== me), { voter: me, choice }]; // si vede subito
     paintGala();
     try {
-      const { error } = await sbClient.rpc('cast_vote', { p_poll: gala.poll.id, p_voter: me, p_choice: choice });
+      const { error } = await sbClient.rpc('cast_vote', { p_poll: gala.poll.id, p_voter: me, p_choice: choice, p_token: voteToken() });
       if (error) throw error;
     } catch (e) {
       gala.votes = prev;
@@ -1352,7 +1388,7 @@ function renderGala() {
 // =====================================================================
 
 const PIN_KEY = 'mxlv-regia-pin';
-const remote = { pin: '', row: null, poll: null, votes: 0, error: false, checking: false, pinErr: '', busy: false, confirmReset: false };
+const remote = { pin: '', row: null, poll: null, votes: 0, error: false, checking: false, pinErr: '', busy: false, confirmReset: false, taken: [], confirmFree: '' };
 
 function getPin() { try { return localStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } }
 function setPin(v) { try { if (v) localStorage.setItem(PIN_KEY, v); else localStorage.removeItem(PIN_KEY); } catch (e) { /* niente */ } }
@@ -1363,6 +1399,8 @@ async function remoteFetch() {
   if (error) throw error;
   remote.row = data;
   remote.poll = null; remote.votes = 0;
+  const tk = await sb.rpc('taken_voters');
+  if (!tk.error) remote.taken = (tk.data || []).map((x) => (typeof x === 'string' ? x : x.taken_voters));
   if (data && data.poll_id) {
     const [p, v] = await Promise.all([
       sb.from('polls').select('id,question,status').eq('id', data.poll_id).maybeSingle(),
@@ -1435,6 +1473,13 @@ function remoteBody() {
       </div>
       <button type="button" class="remote-btn" data-cmd="sigla">⏯ Sigla play/pausa</button>
     </section>` : ''}
+    <section class="card remote-names">
+      <span class="remote-label">Nomi presi dai telefoni (${remote.taken.length})</span>
+      <p class="muted small">Se qualcuno ha preso il nome sbagliato o ha cambiato telefono, tocca due volte il suo nome per liberarlo.</p>
+      <div class="remote-names-list">
+        ${remote.taken.length ? remote.taken.map((n) => `<button type="button" class="remote-btn" data-free="${esc(n)}">${remote.confirmFree === n ? 'Libero ' + esc(firstName(n)) + '?' : esc(firstName(n))}</button>`).join('') : '<span class="muted small">Nessuno, per ora.</span>'}
+      </div>
+    </section>
     <div class="remote-foot">
       <button type="button" class="btn-ghost" data-cmd="first">Torna all'inizio</button>
       <button type="button" class="btn-ghost" id="remote-logout">Esci dalla regia</button>
@@ -1489,6 +1534,13 @@ function paintRemote() {
     remote.confirmReset = false; remote.busy = true; paintRemote();
     try { await remoteCall('regia_' + act, { p_poll: remote.poll.id }); } catch (e) { /* lo stato si riallinea sotto */ }
     remote.busy = false;
+    await remoteReload();
+  }));
+  box.querySelectorAll('[data-free]').forEach((b) => b.addEventListener('click', async () => {
+    const n = b.dataset.free;
+    if (remote.confirmFree !== n) { remote.confirmFree = n; paintRemote(); setTimeout(() => { if (remote.confirmFree === n) { remote.confirmFree = ''; paintRemote(); } }, 4000); return; }
+    remote.confirmFree = '';
+    try { await remoteCall('regia_unclaim', { p_voter: n }); } catch (e) { /* si riallinea sotto */ }
     await remoteReload();
   }));
   const out = box.querySelector('#remote-logout');

@@ -1030,3 +1030,9 @@ body.ga-lock { overflow: hidden; }
 .lock-btn:active { transform: scale(.97); }
 .lock-err { margin: 0; min-height: 18px; font-size: 14px; font-weight: 600; color: var(--down); }
 .util-menu.util-top { margin: 0 0 14px; }
+.pick.taken { cursor: not-allowed; }
+.pick.taken img, .pick.taken .initials { opacity: 0.2; filter: grayscale(1); }
+.pick.taken span { text-decoration: line-through; opacity: 0.5; }
+.gala-msg { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2, rgba(255,255,255,.06)); color: var(--text); font-size: 14px; }
+.remote-names-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.remote-names-list .remote-btn { flex: 0 0 auto; width: auto; padding: 8px 14px; }

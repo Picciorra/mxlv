@@ -165,7 +165,7 @@
     // Primo clic: l'Oscar e cosa premia. Secondo clic: i vincitori e il numero, con fanfara.
     // ---------------------------------------------------------------
     const OSCAR = [
-      { c: 'Il Pifferaio Magico', d: 'Chi porta più gente alle sue chiamate', w: ['Gianluca Brunello'], f: '8,9 presenti su 10 in media alle sue serate. Proprio lui che scioperava contro le serate di merda.' },
+      { c: 'Il Pifferaio Magico', d: 'Chi porta più gente alle sue chiamate', w: ['Fabrizio Fontana'], f: '8,6 presenti in media alle sue 5 chiamate del 2026: nessuno con almeno 3 chiamate ha fatto meglio.' },
       { c: 'Frequent Flyer', d: 'Più ✈️ in tre anni', w: ['Fabrizio Fontana', 'Lorenzo Vaccari'], f: '17 ✈️ a testa dal 2024 a oggi. Pari, in volo.' },
       { c: 'Assenti alla Propria Festa', d: 'Assenti alla serata che avevano chiamato', w: ['Elia Salardi', 'Mattia Piccinelli', 'Filippo Fontanesi'], f: 'Elia (INT-MIL, 2025), Mattia (Compleanno Briscola, 2025), Filippo due volte nel 2026: Spider-Man e Laguna Lou.' },
       { c: 'Le Serate Intime', d: 'Le chiamate più deserte', w: ['Davide Molinaro'], f: 'Misha Sushi e Poke a casa Sallah: due serate in 3. Le più vuote degli ultimi due anni.' },

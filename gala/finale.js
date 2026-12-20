@@ -14,6 +14,8 @@
       milionario: ['gala/media/x/sigla.bin', 'audio/mpeg'],
       esatta: ['gala/media/x/esatta.bin', 'audio/mpeg'],
       rap: ['gala/media/x/rap.bin', 'audio/mpeg'],
+      invincible: ['gala/media/x/invincible.bin', 'audio/mpeg'],
+      sicko: ['gala/media/x/sicko.bin', 'audio/mpeg'],
     };
     let keyP = null; let resolveKey; const waitKey = new Promise((r) => { resolveKey = r; });
     const cache = {};
@@ -233,15 +235,15 @@
     // Premiazione: dal decimo al primo, con premi e penitenze
     // ---------------------------------------------------------------
     const CLASSIFICA = [ // definitiva (Leaderboard 2026)
-      { pos: 10, p: 'Gianluca Brunello', zona: 'flop', items: [['🦗', 'Penitenza', 'Insetti da mangiare']] },
-      { pos: 9, p: 'Cesare Zanichelli', zona: 'flop', items: [['🥔', 'Penitenza', 'Patatina salata'], ['🏳️‍🌈', 'Premio', 'Gay Card']] },
+      { pos: 10, p: 'Gianluca Brunello', zona: 'flop', items: [['🦗', 'Penitenza', 'Mix Rembrandts: vodka e insetti']] },
+      { pos: 9, p: 'Cesare Zanichelli', zona: 'flop', items: [['🌶️', 'Penitenza', 'Napalm Bear']] },
       { pos: 8, p: 'Filippo Fontanesi', zona: 'mid' },
       { pos: 7, p: 'Fabrizio Fontana', zona: 'mid' },
       { pos: 6, p: 'Mattia Piccinelli', zona: 'mid' },
       { pos: 5, p: 'Simone Biondo', zona: 'mid' },
       { pos: 4, p: 'Lorenzo Vaccari', zona: 'mid' },
-      { pos: 3, p: 'Elia Salardi', zona: 'podio', items: [['☂️', 'Premio', 'Ombrello Rembrandts'], ['🟠', 'Premio', 'Una giustificazione']] },
-      { pos: 2, p: 'Davide Molinaro', zona: 'podio', items: [['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
+      { pos: 3, p: 'Elia Salardi', zona: 'podio', song: 'sicko', items: [['☂️', 'Premio', 'Ombrello Rembrandts'], ['🟠', 'Premio', 'Una giustificazione']] },
+      { pos: 2, p: 'Davide Molinaro', zona: 'podio', song: 'invincible', items: [['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
       { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
     ];
     // La classifica in due tempi: dal 10° al 4°, poi (dopo "Spegnete le luci") 3° e 2°.
@@ -271,11 +273,15 @@
           el.querySelectorAll('.pl').forEach((p) => p.classList.toggle('show', shown.includes(+p.dataset.pos)));
           const r = part[step - 1];
           el.querySelector('.prem-zone').classList.toggle('show', !!r && r.zona === 'mid');
+          // Canzone del podio: parte da sola quando esce il nome (3° Sicko Mode, 2° Invincible)
+          part.forEach((x) => { if (x.song && x !== r) jingles.stop(x.song); });
+          if (r && r.song && step === from2 + 1) { jingles.play(r.song); return; }
           if (step !== from2 + 1 || !r) return;
           if (r.zona === 'flop') { fx().thud(); later(el, 400, () => fx().womp()); }
           else if (r.zona === 'mid') { fx().whoosh(); later(el, 300, () => fx().pop()); }
           else { fx().up(); later(el, 500, () => fx().fanfare()); }
-        }
+        },
+        onLeave: () => part.forEach((x) => { if (x.song) jingles.stop(x.song); })
       };
     };
     const premiazione = tappa('premiazione', 'Premiazione: dal decimo al quarto', 'La classifica 2026', 'Dal decimo al primo', 0, 7);

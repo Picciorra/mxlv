@@ -127,7 +127,7 @@
       { c: 'Stupratore dell\'anno' },
       { c: 'Il Blackatore dell\'anno' }
     ]),
-    { id: 'frociata', title: 'Award da votare: Top frociata', kind: 'poll', people: true, poll: { q: 'Top frociata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '🏳️‍🌈' } },
+    { id: 'frociata', title: 'Award da votare: Top frociata', kind: 'poll', people: true, poll: { q: 'Top frociata dell\'anno', options: REMBRANDTS, tag: 'Rembrandt Awards · da votare', e: '🏳️‍🌈', ctx: 'In palio la Gay Card 🏳️‍🌈' } },
     FIN.awards('awards2', 'Rembrandt Awards', 'Rembrandt Awards · con premio', [
       { c: 'Il più Threesommato', prize: true },
       { c: 'Fidanzato dell\'anno', prize: true }

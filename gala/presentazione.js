@@ -309,6 +309,7 @@
     else if (cmd === 'first') go(0);
     else if (cmd.startsWith('goto:')) go(+cmd.slice(5));
     else if (cmd === 'muto') { if (window.GALA_MUTE) window.GALA_MUTE(); }
+    else if ((cmd === 'si' || cmd === 'no') && SLIDES[st.i].isVerdict && st.el) { st.step = 1; pickVerdict(st.el, cmd); reportState(); }
     else if (['giusto', 'sbagliato', 'sigla'].includes(cmd) && SLIDES[st.i].onCmd && st.el) SLIDES[st.i].onCmd(st.el, cmd);
   }
 

@@ -1466,6 +1466,13 @@ function remoteBody() {
     </div>
     <button type="button" class="remote-btn remote-mute" data-cmd="muto">🔇 Ferma la musica</button>
     ${pollCard}
+    ${/^Dentro Peppe/.test(r.title || '') ? `<section class="card remote-quiz">
+      <span class="remote-label">Dentro Peppe?</span>
+      <div class="remote-quiz-btns">
+        <button type="button" class="remote-btn quiz-ok" data-cmd="si">✅ Sì, dentro</button>
+        <button type="button" class="remote-btn quiz-ko" data-cmd="no">❌ No</button>
+      </div>
+    </section>` : ''}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>
       <div class="remote-quiz-btns">

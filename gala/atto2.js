@@ -3,7 +3,7 @@
 // confronto con gli anni passati, andamento di ognuno.
 // Ogni slide ha render() (stato finale, usato anche per le miniature), onEnter() e onStep()
 // per animazioni ed effetti sonori. I dati arrivano da gala/stagione.js.
-// Numeri marcati STIMA: provvisori, da aggiornare a fine stagione.
+// Numeri definitivi: stagione chiusa, dal registro al 20/12/2026.
 (() => {
   'use strict';
 
@@ -89,46 +89,46 @@
   const pct = (s) => { const p = s.s.filter((x) => PRES.includes(x)).length; const a = s.s.filter((x) => ASS.includes(x)).length; return p + a ? (100 * p) / (p + a) : null; };
   const count = (emo) => giocate.reduce((n, s) => n + s.s.filter((x) => x === emo).length, 0);
 
-  // Numeri dell'anno (STIMA a fine stagione: 6 mercoledì ancora da giocare)
+  // Numeri dell'anno (definitivi)
   const NUMERI = [
-    { v: 48, l: 'mercoledì giocati' },
-    { v: 350, l: 'presenze, tutti insieme' },
-    { v: 10, l: 'Cene Stirate' },
-    { v: 19, l: 'apparizioni di Mister X' },
+    { v: 45, l: 'mercoledì giocati' },
+    { v: 327, l: 'presenze, tutti insieme' },
+    { v: 9, l: 'Cene Stirate' },
+    { v: 17, l: 'apparizioni di Mister X' },
     { v: 7, l: 'serate al completo' },
-    { v: 192, suf: ' ore', l: 'passate insieme', sub: '8 giorni interi, senza dormire', big: true }
+    { v: 180, suf: ' ore', l: 'passate insieme', sub: '7 giorni e mezzo, senza dormire', big: true }
   ];
 
-  // Confronto anni (2024 e 2025 dai registri, 2026 con STIMA a fine stagione)
+  // Confronto anni (dai registri)
   const ANNI = ['2024', '2025', '2026'];
   const CONFRONTO = [
-    { e: '📅', l: 'Serate giocate', v: [43, 49, 48], best: 'max' },
+    { e: '📅', l: 'Serate giocate', v: [43, 49, 45], best: 'max' },
     { e: '✅', l: 'Presenza media', v: [77, 87, 76], suf: '%', best: 'max' },
     { e: '💯', l: 'Serate al completo', v: [5, 8, 7], best: 'max' },
-    { e: '🍴', l: 'Cene Stirate', v: [null, 12, 10], best: 'max' },
-    { e: '✈️', l: 'Assenze per lavoro', v: [7, 21, 18] }
+    { e: '🍴', l: 'Cene Stirate', v: [null, 12, 9], best: 'max' },
+    { e: '✈️', l: 'Assenze per lavoro', v: [7, 21, 21] }
   ];
   const MENSILE = {
     2024: [78, 62, 86, 69, 72, 86, 82, null, 89, 72, 74, 78],
     2025: [72, 97, 89, 75, 94, 90, 88, 73, 92, 90, 92, 95],
-    2026: [98, 98, 97, 85, 77, 58, 57, 57, 67, 68, 70, 78] // nov e dic: STIMA
+    2026: [98, 98, 97, 86, 77, 57, 58, 58, 68, 68, 69, 88]
   };
 
-  // Posizioni in classifica per anno (2024 ricalcolata dal registro, 2026 provvisoria)
+  // Posizioni in classifica per anno (2024 ricalcolata dal registro, 2026 definitiva)
   const POSIZIONI = {
-    'Simone Biondo': [1, 6, 4], 'Gianluca Brunello': [7, 7, 10], 'Fabrizio Fontana': [8, 4, 7], 'Filippo Fontanesi': [6, 10, 8],
+    'Simone Biondo': [1, 6, 5], 'Gianluca Brunello': [7, 7, 10], 'Fabrizio Fontana': [8, 4, 7], 'Filippo Fontanesi': [6, 10, 8],
     'Davide Molinaro': [3, 3, 2], 'Mattia Piccinelli': [4, 5, 6], 'Elia Salardi': [5, 8, 3], 'Giacomo Tacconi': [null, 2, 1],
-    'Lorenzo Vaccari': [2, 1, 5], 'Cesare Zanichelli': [9, 9, 9]
+    'Lorenzo Vaccari': [2, 1, 4], 'Cesare Zanichelli': [9, 9, 9]
   };
   const SPOTLIGHT = [
-    { p: 'Simone Biondo', t: 'Campione 2024, poi 6°. Quest\'anno <b>risale al 4°</b>.', s: 'up' },
+    { p: 'Simone Biondo', t: 'Campione 2024, poi 6°. Quest\'anno <b>risale al 5°</b>.', s: 'up' },
     { p: 'Filippo Fontanesi', t: 'Il riscatto: <b>da squalo 2025 a 8°</b>.', s: 'up' },
-    { p: 'Lorenzo Vaccari', t: 'La maledizione del campione: <b>da 1° a 5°</b>.', s: 'womp' },
+    { p: 'Lorenzo Vaccari', t: 'La maledizione del campione: <b>da 1° a 4°</b>.', s: 'womp' },
     { p: 'Gianluca Brunello', t: 'Dallo sciopero all\'ultimo posto: <b>da 7° a 10°</b>.', s: 'womp' },
     { p: 'Cesare Zanichelli', t: 'Stessa posizione del 2025, e una serie da <b>19 mercoledì di fila</b>.', s: 'ding' },
     { p: 'Davide Molinaro', t: 'Sempre sul podio: <b>3°, 3°, 2°</b>.', s: 'up' },
     { p: 'Elia Salardi', t: 'Il salto dell\'anno: <b>da 8° a 3°</b>.', s: 'fanfare' },
-    { p: 'Giacomo Tacconi', t: 'Da 2° a 1°, <b>una sola assenza</b> e 26 mercoledì di fila.', s: 'fanfare' }
+    { p: 'Giacomo Tacconi', t: 'Da 2° a 1°, <b>una sola assenza</b> e 29 mercoledì di fila.', s: 'fanfare' }
   ];
 
   // =================================================================
@@ -293,7 +293,7 @@
     const FASI = [
       { id: 'top', n: 'A.R. Globale Top', a: 0, b: 11, c: '#7EE0A1', s: 'fanfare' },
       { id: 'flop', n: 'A.R. Globale Flop', a: 21, b: 33, c: '#FF6B6B', s: 'womp' },
-      { id: 'ris', n: 'Risalita autunnale', a: 34, b: 43, c: '#C6F24E', s: 'up' }
+      { id: 'ris', n: 'Risalita autunnale', a: 34, b: 48, c: '#C6F24E', s: 'up' }
     ].map((f) => { const p = punti.filter((q) => q.i >= f.a && q.i <= f.b); return { ...f, avg: Math.round(p.reduce((n, q) => n + q.v, 0) / p.length) }; });
     const linea = punti.map((p, k) => `${k ? 'L' : 'M'}${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
     const area = `${linea} L${X(punti[punti.length - 1].i).toFixed(1)},${Y(0)} L${X(punti[0].i).toFixed(1)},${Y(0)} Z`;
@@ -329,7 +329,7 @@
       { e: '📅', v: '6', l: 'Streak di gruppo', d: '6 mercoledì di fila al completo, dal 14/01 al 18/02' },
       { e: '🙈', v: '2 volte', l: '❌ alla propria chiamata', d: 'Filippo: Spider-Man e Laguna Lou' },
       { e: '👑', v: '8,6', l: 'Il giocatore che porta gente', d: 'Fabrizio: 8,6 presenti in media a ogni sua chiamata' },
-      { e: '🔁', v: '26 di fila', l: 'La serie più lunga', d: 'Giacomo, mai un buco per mezzo anno' }
+      { e: '🔁', v: '29 di fila', l: 'La serie più lunga', d: 'Giacomo, mai un buco per mezzo anno' }
     ];
     const curiosita = {
       id: 'curiosita', title: 'Curiosità', kind: 'a2', steps: CURIOSITA.length,
@@ -339,6 +339,27 @@
           <div class="cur-front"><span class="cur-e">${c.e}</span>${E(`curiosita.v${i}`, esc(c.v), 'b', 'cur-v')}${E(`curiosita.l${i}`, esc(c.l), 'span', 'cur-l')}${E(`curiosita.d${i}`, esc(c.d), 'span', 'cur-d')}</div>
         </div></div>`).join('')}</div></div>`,
       onStep: (el, step, from) => { if (step === from + 1) { sfx.whoosh(); later(el, 380, () => (step === CURIOSITA.length ? sfx.ding() : sfx.pop())); } }
+    };
+
+    // ---------------------------------------------------------------
+    // 5b. I record dell'anno: stesse card delle curiosità
+    // ---------------------------------------------------------------
+    const RECORD = [
+      { e: '🚫', v: '5', l: 'Serate saltate', d: 'Mai così tante: 1 nel 2025, 3 nel 2024 (pausa estiva esclusa)' },
+      { e: '⭐', v: '98%', l: 'I mesi migliori di sempre', d: 'Gennaio e febbraio 2026, quasi sempre tutti' },
+      { e: '❌', v: '102', l: 'Assenze, record negativo', d: '64 nel 2024, 63 nel 2025. Malese da solo ne ha fatte 22' },
+      { e: '🔀', v: '9', l: 'Scambi di chiamata', d: 'Due in più del 2025' },
+      { e: '🏝️', v: '14 serate', l: 'Il posto di sempre', d: 'Laguna Lou in tre anni: 5, 5 e 4' },
+      { e: '🧱', v: '1', l: 'Assenza in tutto l\'anno', d: 'Giacomo, il muro: una sola ❌ in 45 mercoledì' }
+    ];
+    const record = {
+      id: 'record', title: 'I record dell\'anno', kind: 'a2', steps: RECORD.length,
+      render: () => `<div class="a2 curiosita">${head(E, 'record', 'La stagione 2026', 'I record dell\'anno')}
+        <div class="cur-grid">${RECORD.map((c, i) => `<div class="cur" data-at="${i + 1}"><div class="cur-in">
+          <div class="cur-back" aria-hidden="true">?</div>
+          <div class="cur-front"><span class="cur-e">${c.e}</span>${E(`record.v${i}`, esc(c.v), 'b', 'cur-v')}${E(`record.l${i}`, esc(c.l), 'span', 'cur-l')}${E(`record.d${i}`, esc(c.d), 'span', 'cur-d')}</div>
+        </div></div>`).join('')}</div></div>`,
+      onStep: (el, step, from) => { if (step === from + 1) { sfx.whoosh(); later(el, 380, () => (step === RECORD.length ? sfx.fanfare() : sfx.pop())); } }
     };
 
     // ---------------------------------------------------------------
@@ -428,6 +449,6 @@
       }
     };
 
-    return [numeri, catalogo, registro, andamento, curiosita, confronto, mensile, ognuno];
+    return [numeri, catalogo, registro, andamento, curiosita, confronto, record, mensile, ognuno];
   });
 })();

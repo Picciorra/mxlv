@@ -161,6 +161,47 @@
     });
 
     // ---------------------------------------------------------------
+    // Oscar del Mercoledì: premi dai numeri del registro, senza regali.
+    // Primo clic: l'Oscar e cosa premia. Secondo clic: i vincitori e il numero, con fanfara.
+    // ---------------------------------------------------------------
+    const OSCAR = [
+      { c: 'Il Pifferaio Magico', d: 'Chi porta più gente alle sue chiamate', w: ['Gianluca Brunello'], f: '8,9 presenti su 10 in media alle sue serate. Proprio lui che scioperava contro le serate di merda.' },
+      { c: 'Frequent Flyer', d: 'Più ✈️ in tre anni', w: ['Fabrizio Fontana', 'Lorenzo Vaccari'], f: '17 ✈️ a testa dal 2024 a oggi. Pari, in volo.' },
+      { c: 'Assenti alla Propria Festa', d: 'Assenti alla serata che avevano chiamato', w: ['Elia Salardi', 'Mattia Piccinelli', 'Filippo Fontanesi'], f: 'Elia (INT-MIL, 2025), Mattia (Compleanno Briscola, 2025), Filippo due volte nel 2026: Spider-Man e Laguna Lou.' },
+      { c: 'Le Serate Intime', d: 'Le chiamate più deserte', w: ['Davide Molinaro'], f: 'Misha Sushi e Poke a casa Sallah: due serate in 3. Le più vuote degli ultimi due anni.' },
+      { c: 'Lo Chef', d: 'Più Cene Stirate chiamate nel 2026', w: ['Davide Molinaro'], f: '3 Cene Stirate su 9: Misha Sushi, Poke ed Encuentro.' },
+      { c: 'Gli Inseparabili', d: 'Sempre insieme', w: ['Davide Molinaro', 'Giacomo Tacconi'], f: 'Insieme a 81 serate su 94 in cui erano entrambi in gioco: l\'86%.' },
+      { c: 'Gli Sconosciuti', d: 'Si incrociano meno di tutti', w: ['Gianluca Brunello', 'Fabrizio Fontana'], f: 'Solo 58 serate insieme su 135 in tre anni: il 43%.' },
+      { c: 'L\'Undicesimo Uomo', d: 'Il Mister X più presente', w: ['Manu'], f: '15 apparizioni come Mister X nel 2026.' }
+    ];
+    const oscar = {
+      id: 'oscar', title: 'Oscar del Mercoledì', kind: 'aw', steps: OSCAR.length * 2,
+      render: () => `<div class="aw osc">
+        <header class="aw-head">${E('oscar.eyebrow', 'Oscar del Mercoledì · senza premi', 'div', 'eyebrow accent')}${E('oscar.titolo', 'Gli Oscar', 'h2')}</header>
+        <div class="aw-stage">
+          <div class="aw-intro">🎬</div>
+          ${OSCAR.map((a, i) => `<div class="aw-card" data-k="${i}">
+            <div class="aw-num">Oscar ${i + 1} di ${OSCAR.length}</div>
+            ${E(`oscar.c${i}`, esc(a.c), 'h3', 'aw-cat')}
+            ${E(`oscar.d${i}`, esc(a.d), 'p', 'os-d')}
+            <div class="os-win">
+              <div class="os-faces">${a.w.map((p) => `<div class="os-p"><span class="os-face">${avatar(p)}</span><b>${esc(first(p))}</b></div>`).join('')}</div>
+              ${E(`oscar.f${i}`, esc(a.f), 'p', 'os-f')}
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="aw-strip">${OSCAR.map((a, i) => `<div class="aw-chip" data-k="${i}"><b>${esc(a.c)}</b><span>${a.w.map((p) => esc(first(p))).join(', ')}</span></div>`).join('')}</div>
+      </div>`,
+      onStep: (el, step, from) => {
+        const k = Math.ceil(step / 2) - 1; const open = step > 0 && step % 2 === 0;
+        el.querySelector('.aw-intro').classList.toggle('gone', step > 0);
+        el.querySelectorAll('.aw-card').forEach((c) => { const i = +c.dataset.k; c.classList.toggle('on', i === k); c.classList.toggle('open', i === k && open); });
+        el.querySelectorAll('.aw-chip').forEach((c) => { const i = +c.dataset.k; c.classList.toggle('show', i < k || (i === k && open)); });
+        if (step === from + 1) { if (open) fx().fanfare(); else fx().whoosh(); }
+      }
+    };
+
+    // ---------------------------------------------------------------
     // Manu Rap: le parole chiave galleggiano, a ogni clic ne esce una in grande
     // ---------------------------------------------------------------
     const RAP = ['Baccalove', 'Biscia', 'Presenza', 'X', 'Aereo ✈️', 'Malese', 'Fottuto', 'Briscola', 'Molina', 'Cobra', 'Flep', 'Slanzi', 'Mister X', 'Squalo', 'Cena Stirata', 'Laguna Lou', 'Mercoledì', '✅'];
@@ -188,14 +229,14 @@
     // ---------------------------------------------------------------
     // Premiazione: dal decimo al primo, con premi e penitenze
     // ---------------------------------------------------------------
-    const CLASSIFICA = [ // provvisoria: si aggiorna dopo il 16/12
+    const CLASSIFICA = [ // definitiva (Leaderboard 2026)
       { pos: 10, p: 'Gianluca Brunello', zona: 'flop', items: [['🦗', 'Penitenza', 'Insetti da mangiare']] },
       { pos: 9, p: 'Cesare Zanichelli', zona: 'flop', items: [['🥔', 'Penitenza', 'Patatina salata'], ['🏳️‍🌈', 'Premio', 'Gay Card']] },
       { pos: 8, p: 'Filippo Fontanesi', zona: 'mid' },
       { pos: 7, p: 'Fabrizio Fontana', zona: 'mid' },
       { pos: 6, p: 'Mattia Piccinelli', zona: 'mid' },
-      { pos: 5, p: 'Lorenzo Vaccari', zona: 'mid' },
-      { pos: 4, p: 'Simone Biondo', zona: 'mid' },
+      { pos: 5, p: 'Simone Biondo', zona: 'mid' },
+      { pos: 4, p: 'Lorenzo Vaccari', zona: 'mid' },
       { pos: 3, p: 'Elia Salardi', zona: 'podio', items: [['☂️', 'Premio', 'Ombrello Rembrandts'], ['🟠', 'Premio', 'Una giustificazione']] },
       { pos: 2, p: 'Davide Molinaro', zona: 'podio', items: [['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🌲', 'Premio', 'Arbre Magique']] },
       { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
@@ -352,6 +393,6 @@
       { c: 'Mr. Tarallo' }
     ]);
 
-    return { awards, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima };
+    return { awards, oscar, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima };
   };
 })();

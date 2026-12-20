@@ -76,7 +76,7 @@
 
     // Atto 3 - Oscar
     { id: 'atto3', title: 'Atto 3 - Oscar del Mercoledì', kind: 'divider', render: divider('atto3', 'Atto 3', 'Oscar del Mercoledì') },
-    { id: 'oscar', title: 'Oscar', kind: 'todo', render: todo('oscar', 'Oscar del Mercoledì', 'Gli Oscar', 'Senza premi. Pifferaio Magico, Frequent Flyer, Club degli Assenti, Serate Intime, Inseparabili, Sconosciuti, Undicesimo Uomo, più un Oscar nuovo al posto del Game Master.') },
+    FIN.oscar,
 
     // Atto 4 - L'app
     { id: 'novita', title: 'La grande novità', kind: 'keynote', black: true, steps: 3, render: () => `

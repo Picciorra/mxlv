@@ -140,3 +140,19 @@
 
 @media (prefers-reduced-motion: reduce) { .win.lit, .win.lit .win-rays, .win.lit .win-name, .win-q, .luci-ic { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .rw, .aw-intro, .aw-card.on .aw-q { animation: none; } }
+
+/* Oscar del Mercoledì: categoria nitida, vincitori al secondo clic */
+.osc .aw-card { gap: 20px; padding: 30px 60px; }
+.osc .aw-stage { bottom: 70px; }
+.osc .aw-strip { display: none; }
+.osc .aw-cat { filter: none; opacity: 1; transform: none; font-size: 104px; }
+.os-d { margin: 0; font-size: 34px; color: var(--muted); }
+.os-win { display: flex; flex-direction: column; align-items: center; gap: 22px; opacity: 0; transform: translateY(30px) scale(.9); transition: opacity .5s ease, transform .9s cubic-bezier(.2,1.5,.4,1); }
+.osc .aw-card.open .os-win { opacity: 1; transform: none; }
+.os-faces { display: flex; gap: 48px; justify-content: center; }
+.os-p { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.os-p b { font-size: 40px; font-weight: 750; color: var(--accent); letter-spacing: -.02em; }
+.os-face { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; border: 5px solid var(--accent); background: var(--surface-2); display: block; box-shadow: 0 0 60px rgba(198,242,78,.25); }
+.os-face img, .os-face .initials { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 56px; font-weight: 700; }
+.os-f { margin: 0; font-size: 32px; line-height: 1.3; max-width: 1300px; color: var(--text-2); text-wrap: balance; }
+.osc .aw-chip span { font-size: 18px; color: var(--muted); }

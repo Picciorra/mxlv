@@ -1166,18 +1166,22 @@ const UTIL_ITEMS = [
   { href: '#telecomando', title: 'Telecomando', sub: 'Regia della presentazione, serve il PIN', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"></rect><circle cx="12" cy="8" r="2"></circle><path d="M12 14v.01M12 17.5v.01"></path></svg>' }
 ];
 
+const utilItem = (it) => `<a class="card util-item" href="${it.href}">
+        <span class="util-ico">${it.icon}</span>
+        <span class="util-txt"><span class="util-name">${esc(it.title)}</span><span class="util-sub">${esc(it.sub)}</span></span>
+        <span class="chev">${icons.chevronRight}</span>
+      </a>`;
+
 function renderUtility() {
   $content.innerHTML = `
     <div class="title-block"><h1>Utility</h1><p class="muted">Inno, regolamento e Gran Galà</p></div>
 
+    <nav class="util-menu util-top" aria-label="Regia">${UTIL_ITEMS.filter((it) => it.href === '#telecomando').map(utilItem).join('')}</nav>
+
     ${anthemHTML()}
 
     <nav class="util-menu" aria-label="Utility">
-      ${UTIL_ITEMS.map((it) => `<a class="card util-item" href="${it.href}">
-        <span class="util-ico">${it.icon}</span>
-        <span class="util-txt"><span class="util-name">${esc(it.title)}</span><span class="util-sub">${esc(it.sub)}</span></span>
-        <span class="chev">${icons.chevronRight}</span>
-      </a>`).join('')}
+      ${UTIL_ITEMS.filter((it) => it.href !== '#telecomando').map(utilItem).join('')}
     </nav>`;
   setupAnthem();
 }

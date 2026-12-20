@@ -17,6 +17,7 @@
       invincible: ['gala/media/x/invincible.bin', 'audio/mpeg'],
       sicko: ['gala/media/x/sicko.bin', 'audio/mpeg'],
       champions: ['gala/media/x/champions.bin', 'audio/mpeg'],
+      tarantella: ['gala/media/x/tarantella.bin', 'audio/mp4'],
     };
     let keyP = null; let resolveKey; const waitKey = new Promise((r) => { resolveKey = r; });
     const cache = {};
@@ -406,7 +407,7 @@
     };
     const ultima = awards('ultima', 'L\'ultima premiazione', 'I fioretti 2026', [
       { c: 'Mr. Consistenza', prize: true, song: 'champions' },
-      { c: 'Mr. Tarallo' }
+      { c: 'Mr. Tarallo', song: 'tarantella' }
     ]);
 
     return { awards, oscar, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima };

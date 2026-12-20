@@ -205,13 +205,15 @@
     // ---------------------------------------------------------------
     // MC Manu: le parole chiave galleggiano, a ogni clic ne esce una in grande
     // ---------------------------------------------------------------
-    const RAP = ['Baccalove', 'Biscia', 'Presenza', 'X', 'Aereo ✈️', 'Malese', 'Fottuto', 'Briscola', 'Molina', 'Cobra', 'Flep', 'Slanzi', 'Mister X', 'Squalo', 'Cena Stirata', 'Laguna Lou', 'Mercoledì', '✅'];
-    const ORDER = [0, 5, 2, 10, 13, 1, 7, 4, 15, 3, 8, 12, 6, 16, 9, 14, 11, 17];
+    const RAP = ['Baccalà', 'Seghe', 'Zietto', 'Pompino', 'Polizia', 'Gallo Belotti', 'Malese', 'Badabim Badabum', 'Beltrans', 'Maurizio'];
+    // Posizioni a mano (x, y in %), così le parole lunghe non si sovrappongono
+    const RAP_POS = [[3, 2], [40, 8], [76, 2], [8, 28], [44, 32], [68, 24], [3, 56], [30, 60], [74, 54], [48, 84]];
+    const ORDER = RAP.map((_, i) => i); // escono nell'ordine scelto da Mattia
     const rap = {
       id: 'manurap', title: 'MC Manu', kind: 'rap', steps: RAP.length,
       render: () => `<div class="rap">
         <header class="aw-head">${E('manurap.eyebrow', 'Rembrandt Awards', 'div', 'eyebrow accent')}${E('manurap.titolo', 'MC Manu', 'h2')}</header>
-        <div class="rap-cloud">${RAP.map((w, i) => `<span class="rw" data-i="${i}" style="--x:${2 + (i % 6) * 16 + ((i * 7) % 5)}%;--y:${6 + Math.floor(i / 6) * 32 + ((i * 11) % 9)}%;--d:${(i % 5) * 0.7}s;--s:${0.8 + (i % 4) * 0.18}">${esc(w)}</span>`).join('')}</div>
+        <div class="rap-cloud">${RAP.map((w, i) => `<span class="rw" data-i="${i}" style="--x:${RAP_POS[i][0]}%;--y:${RAP_POS[i][1]}%;--d:${(i % 5) * 0.7}s;--s:${0.8 + (i % 4) * 0.18}">${esc(w)}</span>`).join('')}</div>
         <div class="rap-big" aria-live="polite"></div>
         <div class="rap-foot">${audioBtn('rap', 'La base')}</div>
       </div>`,

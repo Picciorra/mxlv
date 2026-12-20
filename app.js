@@ -1261,7 +1261,7 @@ function galaBody() {
   if (!me || gala.changing || !gala.voters.some((v) => v.name === me)) {
     return `<section class="section">
       <h2 class="section-title">Chi sei?</h2>
-      <p class="muted small gala-p">Scegli il tuo nome: resta legato a questo telefono, un voto a testa. I nomi già presi da un altro telefono sono spenti. Se cambi nome, i voti delle votazioni aperte fatti col nome vecchio si cancellano.</p>
+      ${gala.compact ? '<p class="muted small gala-p">Anche chi presenta vota: scegli il tuo nome, resta legato a questo telefono.</p>' : `<p class="muted small gala-p">Scegli il tuo nome: resta legato a questo telefono, un voto a testa. I nomi già presi da un altro telefono sono spenti. Se cambi nome, i voti delle votazioni aperte fatti col nome vecchio si cancellano.</p>`}
       ${gala.msg ? `<p class="gala-msg">${esc(gala.msg)}</p>` : ''}
       <div class="player-picker gala-who" role="group" aria-label="Scegli il tuo nome">
         ${gala.voters.map((v) => { const t = v.name !== me && gala.taken.includes(v.name); return `<button type="button" class="pick${t ? ' taken' : ''}${v.name === me ? ' on' : ''}" data-voter="${esc(v.name)}" ${t || gala.picking ? 'disabled' : ''}>${avatar(v.name)}<span>${esc(firstName(v.name))}</span></button>`; }).join('')}
@@ -1270,6 +1270,7 @@ function galaBody() {
   }
   const meBar = `<div class="gala-me">${avatar(me)}<span>Voti come <b>${esc(firstName(me))}</b></span><button type="button" class="gala-change" data-voter="">Cambia</button></div>${gala.msg ? `<p class="gala-msg">${esc(gala.msg)}</p>` : ''}`;
   const p = gala.poll;
+  if (!p && gala.compact) return meBar;
   if (!p) {
     return `${meBar}
     <div class="card gala-wait">
@@ -1354,6 +1355,7 @@ function trackMe() {
 }
 
 function renderGala() {
+  gala.compact = false;
   $content.innerHTML = `
     ${backLink('#utility', 'Utility')}
     <div class="title-block"><h1>Gran Galà</h1><p class="muted">Votazioni in diretta</p></div>
@@ -1504,6 +1506,12 @@ function paintRemote() {
   const box = document.getElementById('remote-body');
   if (!box) return;
   box.innerHTML = remoteBody();
+  const vbox = document.getElementById('gala-body');
+  if (vbox) {
+    const show = !!remote.pin;
+    if (show && vbox.hidden) { vbox.hidden = false; paintGala(); }
+    else if (!show) vbox.hidden = true;
+  }
   const form = box.querySelector('#remote-pin-form');
   if (form) {
     form.addEventListener('submit', async (e) => {
@@ -1562,13 +1570,20 @@ function renderTelecomando() {
   $content.innerHTML = `
     ${backLink('#utility', 'Utility')}
     <div class="title-block"><h1>Telecomando</h1><p class="muted">Regia della presentazione del Galà</p></div>
-    <div id="remote-body" class="remote-body"></div>`;
+    <div id="gala-body" class="gala-body remote-vote" hidden></div>
+    <div id="remote-body" class="remote-body remote-neutral"></div>`;
+  gala.compact = true; gala.changing = false; gala.msg = '';
   remote.pin = getPin();
   remote.row = null; remote.pinErr = ''; remote.confirmReset = false;
 
   let channel = null;
   let alive = true;
-  remoteReload = () => remoteFetch().then(() => alive && paintRemote()).catch(() => { if (alive) { remote.error = true; paintRemote(); } });
+  // Anche chi tiene il telecomando vota: la scheda col suo nome sta sopra i comandi, con i colori dell'app.
+  const galaReload = () => galaFetch().then(() => alive && paintGala()).catch(() => { if (alive) { gala.error = true; paintGala(); } });
+  remoteReload = () => {
+    if (remote.pin) galaReload();
+    return remoteFetch().then(() => alive && paintRemote()).catch(() => { if (alive) { remote.error = true; paintRemote(); } });
+  };
   remoteStart = () => {
     remoteReload().then(() => {
       if (!alive || !sbClient || channel) return;

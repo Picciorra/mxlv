@@ -64,6 +64,8 @@
 
   const FIN = window.GALA_FINALE({ E, esc, avatar });
 
+  const ATTO2 = window.GALA_ATTO2 ? window.GALA_ATTO2({ E, esc, avatar }) : [];
+
   const SLIDES = [
     // Sezione: Apertura
     { id: 'copertina', title: 'Copertina', kind: 'cover', render: cover('copertina') },
@@ -72,11 +74,7 @@
 
     // Sezione: La stagione
     { id: 'atto2', title: 'La stagione', kind: 'divider', render: divider('atto2', '', 'La stagione') },
-    ...(window.GALA_ATTO2 ? window.GALA_ATTO2({ E, esc, avatar }) : []),
-
-    // Sezione: Oscar
-    { id: 'atto3', title: 'Oscar del Mercoledì', kind: 'divider', render: divider('atto3', '', 'Oscar del Mercoledì') },
-    FIN.oscar,
+    ...ATTO2.filter((s) => !s.late),
 
     // Sezione: L'app
     { id: 'novita', title: 'La grande novità', kind: 'keynote', black: true, steps: 3, render: () => `
@@ -142,6 +140,7 @@
     FIN.luci,
     FIN.podio,
     FIN.primo,
+    ...ATTO2.filter((s) => s.late),
 
     // Sezione: Fioretti
     { id: 'atto7', title: 'Fioretti', kind: 'divider', render: divider('atto7', '', 'I fioretti') },
@@ -692,7 +691,7 @@
   }
 
   // Barra discreta attaccata al bordo basso: dove siamo, con i punti delle sezioni (per nome)
-  const SEZIONI = [['copertina', 'Apertura'], ['atto2', 'La stagione'], ['atto3', 'Oscar'], ['novita', 'L\'app'], ['regolamento', 'Regolamento'], ['atto5', 'Rembrandt Awards'], ['atto6', 'Classifica'], ['atto7', 'Fioretti']]
+  const SEZIONI = [['copertina', 'Apertura'], ['atto2', 'La stagione'], ['novita', 'L\'app'], ['regolamento', 'Regolamento'], ['atto5', 'Rembrandt Awards'], ['atto6', 'Classifica'], ['atto7', 'Fioretti']]
     .map(([id, name]) => ({ k: SLIDES.findIndex((x) => x.id === id), name })).filter((x) => x.k >= 0);
   const rail = document.createElement('div');
   rail.className = 'rail'; rail.setAttribute('aria-hidden', 'true');

@@ -204,3 +204,26 @@
 .rec-good .cur-v, .rec-good .rec-tag { color: #3DDC84; }
 .rec-bad .cur-front { border-color: rgba(255,107,107,.55); background: linear-gradient(160deg, rgba(255,107,107,.14), var(--surface) 70%); }
 .rec-bad .cur-v, .rec-bad .rec-tag { color: #FF6B6B; }
+/* Confronto: righe neutre, i bonus usati in rosso */
+.cmp-row b.neg, .cmp-l.neg { color: #FF6B6B; }
+
+/* Record merdosi / Record top: griglia 3x3, una card alla volta */
+.rx-grid { position: absolute; left: 100px; right: 100px; top: 240px; bottom: 80px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 22px; }
+.rx .cur-back { font-size: 90px; border-radius: 24px; }
+.rx .cur-front { padding: 22px 28px; gap: 4px; border-radius: 24px; justify-content: space-between; }
+.rx-top { display: flex; align-items: center; gap: 12px; }
+.rx-e { font-size: 34px; line-height: 1; }
+.rx-n { font-size: 20px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.rx-mid { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.rx-v { font-weight: 700; font-size: 62px; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
+.rx-w { font-weight: 600; font-size: 30px; letter-spacing: -.015em; }
+.rx-d { font-size: 20px; line-height: 1.3; color: var(--muted); }
+.rec-bad .rx .cur-front { border-color: rgba(255,107,107,.5); background: linear-gradient(160deg, rgba(255,107,107,.13), var(--surface) 70%); }
+.rec-bad .rx-n, .rec-bad .rx-v { color: #FF6B6B; }
+.rec-good .rx .cur-front { border-color: rgba(61,220,132,.5); background: linear-gradient(160deg, rgba(61,220,132,.13), var(--surface) 70%); }
+.rec-good .rx-n, .rec-good .rx-v { color: #3DDC84; }
+.confronto .cmp.solo { top: 220px; }
+.confronto .cmp-table { gap: 10px; }
+.confronto .cmp.solo .cmp-row { height: 88px; }
+.confronto .cmp.solo .cmp-h { height: 50px; }
+.confronto .cmp-row b { font-size: 46px; }

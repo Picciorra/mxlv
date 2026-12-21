@@ -102,14 +102,15 @@
   // Confronto anni (dai registri)
   const ANNI = ['2024', '2025', '2026'];
   const CONFRONTO = [
-    { e: '📅', l: 'Serate giocate', v: [43, 49, 45], best: 'max' },
-    { e: '✅', l: 'Presenza media', v: [77, 87, 76], suf: '%', best: 'max' },
-    { e: '💯', l: 'Serate al completo', v: [5, 8, 7], best: 'max' },
-    { e: '🍴', l: 'Cene Stirate', v: [null, 12, 9], best: 'max' },
-    { e: '✈️', l: 'Assenze per lavoro', v: [7, 21, 21] }
+    { e: '📅', l: 'Serate giocate', v: [43, 49, 45] },
+    { e: '✅', l: 'Presenze', v: [277, 388, 327] },
+    { e: '📊', l: 'A.R. media annuale', v: [77, 87, 76], suf: '%' },
+    { e: '💯', l: 'Serate al completo', v: [5, 8, 7] },
+    { e: '✈️', l: 'Assenze per lavoro', v: [7, 21, 21] },
+    { e: '🟠', l: 'Bonus usati', v: [5, 16, 10], bad: true }
   ];
   const MENSILE = {
-    2024: [78, 62, 86, 69, 72, 86, 82, null, 89, 72, 74, 78],
+    2024: [78, 62, 86, 69, 72, 86, 82, 0, 89, 72, 74, 78],
     2025: [72, 97, 89, 75, 94, 90, 88, 73, 92, 90, 92, 95],
     2026: [98, 98, 97, 86, 77, 57, 58, 58, 68, 68, 69, 88]
   };
@@ -344,23 +345,44 @@
     // ---------------------------------------------------------------
     // 5b. I record dell'anno: stesse card delle curiosità
     // ---------------------------------------------------------------
-    const RECORD = [
-      { e: '🚫', t: 'bad', v: '5', l: 'Serate saltate', d: 'Mai così tante: 1 nel 2025, 3 nel 2024 (pausa estiva esclusa)' },
-      { e: '⭐', t: 'good', v: '98%', l: 'I mesi migliori di sempre', d: 'Gennaio e febbraio 2026, quasi sempre tutti' },
-      { e: '❌', t: 'bad', v: '102', l: 'Assenze, record negativo', d: '64 nel 2024, 63 nel 2025. Malese da solo ne ha fatte 22' },
-      { e: '🔀', t: 'bad', v: '9', l: 'Scambi di chiamata', d: 'Due in più del 2025' },
-      { e: '🏝️', t: 'good', v: '14 serate', l: 'Il posto di sempre', d: 'Laguna Lou in tre anni: 5, 5 e 4' },
-      { e: '🧱', t: 'good', v: '1', l: 'Assenza in tutto l\'anno', d: 'Giacomo, il muro: una sola ❌ in 45 mercoledì' }
+    // Record di sempre (2024-2026): uno alla volta, prima quelli merdosi poi quelli top
+    const MERDOSI = [
+      { e: '✈️', n: 'Frequent Flyer', v: '17 ✈️', w: 'Fabrizio e Lorenzo', d: 'A testa, dal 2024 a oggi. Pari, in volo.' },
+      { e: '🎂', n: 'Assenti alla propria festa', v: '4 volte', w: 'Elia, Mattia e Filippo', d: 'Assenti alla serata che avevano chiamato. Filippo due volte.' },
+      { e: '🕯️', n: 'Le serate intime', v: '6,5', w: 'Davide', d: 'Presenti in media alle sue 11 chiamate dal 2025: il minimo. Due serate in 3.' },
+      { e: '👻', n: 'Gli sconosciuti', v: '43%', w: 'Gianluca e Fabrizio', d: 'Solo 58 serate insieme su 135 in tre anni.' },
+      { e: '🚪', n: 'L\'assente', v: '22 ❌', w: 'Malese', d: 'Nel 2026. Mai nessuno così tante in una stagione.' },
+      { e: '🥶', n: 'Il mese nero', v: '57%', w: 'Giugno 2026', d: 'Il mese peggiore di sempre. Prima: 62% nel 2024, 73% nel 2025.' },
+      { e: '❌', n: 'Le assenze', v: '102', w: 'Stagione 2026', d: 'Record di sempre: 82 nel 2024, 63 nel 2025.' },
+      { e: '🚫', n: 'Le serate saltate', v: '5', w: 'Stagione 2026', d: 'Mai così tante: 3 nel 2024, 1 nel 2025.' },
+      { e: '🔀', n: 'Gli scambi', v: '9', w: 'Stagione 2026', d: 'Scambi di chiamata, mai così tanti: 7 nel 2025.' }
     ];
-    const record = {
-      id: 'record', title: 'I record dell\'anno', kind: 'a2', steps: RECORD.length,
-      render: () => `<div class="a2 curiosita">${head(E, 'record', 'La stagione 2026', 'I record dell\'anno')}
-        <div class="cur-grid">${RECORD.map((c, i) => `<div class="cur rec-${c.t}" data-at="${i + 1}"><div class="cur-in">
+    const TOP = [
+      { e: '✅', n: 'Il presenzialista', v: '118 ✅', w: 'Davide', d: 'Più presenze in tre anni. Poi Simone (113) e Mattia (110).' },
+      { e: '🔥', n: 'La striscia', v: '28 di fila', w: 'Giacomo', d: 'Presenze consecutive nel 2025, la più lunga di sempre. Simone 27 nel 2024.' },
+      { e: '🧱', n: 'Il muro', v: '3 ❌', w: 'Giacomo', d: 'In due stagioni intere, 94 mercoledì.' },
+      { e: '💯', n: 'Il perfetto', v: '0 ❌', w: 'Lorenzo', d: 'Nel 2025: l\'unico a chiudere una stagione senza assenze.' },
+      { e: '🪈', n: 'Il pifferaio magico', v: '8,4', w: 'Gianluca', d: 'Presenti in media alle sue 7 chiamate dal 2025: nessuno porta più gente.' },
+      { e: '🤝', n: 'Gli inseparabili', v: '86%', w: 'Davide e Giacomo', d: 'Insieme a 81 serate su 94 in cui erano entrambi in gioco.' },
+      { e: '⭐', n: 'Il mese d\'oro', v: '98%', w: 'Gennaio e febbraio 2026', d: 'I mesi migliori di sempre: prima il record era 97%.' },
+      { e: '🕵️', n: 'L\'undicesimo uomo', v: '15', w: 'Manu', d: 'Apparizioni come Mister X nel 2026.' },
+      { e: '🏝️', n: 'Il posto del cuore', v: '14 serate', w: 'Laguna Lou', d: 'In tre anni: 5, 5 e 4.' }
+    ];
+    const recSlide = (id, title, tone, list) => ({
+      id, title, kind: 'a2', steps: list.length,
+      render: () => `<div class="a2 recx rec-${tone}">${head(E, id, tone === 'bad' ? 'Dal 2024 a oggi · 💩' : 'Dal 2024 a oggi · 🏆', title)}
+        <div class="rx-grid">${list.map((c, i) => `<div class="cur rx" data-at="${i + 1}"><div class="cur-in">
           <div class="cur-back" aria-hidden="true">?</div>
-          <div class="cur-front"><span class="rec-tag">${c.t === 'good' ? '▲ Record positivo' : '▼ Record negativo'}</span><span class="cur-e">${c.e}</span>${E(`record.v${i}`, esc(c.v), 'b', 'cur-v')}${E(`record.l${i}`, esc(c.l), 'span', 'cur-l')}${E(`record.d${i}`, esc(c.d), 'span', 'cur-d')}</div>
+          <div class="cur-front">
+            <div class="rx-top"><span class="rx-e">${c.e}</span>${E(`${id}.n${i}`, esc(c.n), 'span', 'rx-n')}</div>
+            <div class="rx-mid">${E(`${id}.v${i}`, esc(c.v), 'b', 'rx-v')}${E(`${id}.w${i}`, esc(c.w), 'span', 'rx-w')}</div>
+            ${E(`${id}.d${i}`, esc(c.d), 'span', 'rx-d')}
+          </div>
         </div></div>`).join('')}</div></div>`,
-      onStep: (el, step, from) => { if (step === from + 1) { sfx.whoosh(); later(el, 380, () => (step === RECORD.length ? sfx.fanfare() : sfx.pop())); } }
-    };
+      onStep: (el, step, from) => { if (step === from + 1) { sfx.whoosh(); later(el, 380, () => (tone === 'bad' ? sfx.womp() : step === list.length ? sfx.fanfare() : sfx.pop())); } }
+    });
+    const merdosi = recSlide('merdosi', 'Record merdosi', 'bad', MERDOSI);
+    const top = recSlide('top', 'Record top', 'good', TOP);
 
     // ---------------------------------------------------------------
     // 6. Confronto con gli anni passati: la tabella di gruppo
@@ -372,13 +394,13 @@
         <div class="cmp solo">
           <div class="cmp-table">
             <div class="cmp-row cmp-h"><span></span>${ANNI.map((a) => `<b>${a}</b>`).join('')}</div>
-            ${CONFRONTO.map((r, i) => `<div class="cmp-row" data-at="${i + 1}"><span class="cmp-l"><span class="cmp-e">${r.e}</span>${E(`confronto.r${i}`, esc(r.l), 'span')}</span>${r.v.map((v, k) => `<b class="${k === bestIdx(r) ? 'best' : ''}">${v == null ? '–' : v + (r.suf || '')}</b>`).join('')}</div>`).join('')}
+            ${CONFRONTO.map((r, i) => `<div class="cmp-row" data-at="${i + 1}"><span class="cmp-l${r.bad ? ' neg' : ''}"><span class="cmp-e">${r.e}</span>${E(`confronto.r${i}`, esc(r.l), 'span')}</span>${r.v.map((v) => `<b class="${r.bad ? 'neg' : ''}">${v == null ? '–' : v + (r.suf || '')}</b>`).join('')}</div>`).join('')}
             ${E('confronto.nota', 'Nel 2024 eravamo in 9, Giacomo è arrivato nel 2025.', 'p', 'cmp-note')}
           </div>
         </div></div>`,
       onStep: (el, step, from) => {
         if (step !== from + 1) return;
-        sfx.pop(); if (bestIdx(CONFRONTO[step - 1]) === 2) later(el, 500, () => sfx.up());
+        sfx.pop(); if (CONFRONTO[step - 1].bad) later(el, 500, () => sfx.womp());
       }
     };
 
@@ -386,7 +408,7 @@
     // 6b. Presenza media mese per mese: una slide intera, un anno per clic
     // ---------------------------------------------------------------
     const MW = 1720; const MH = 600;
-    const mx = (k) => 90 + (k / 11) * (MW - 200); const my = (v) => 20 + (1 - (v - 50) / 50) * (MH - 80);
+    const mx = (k) => 90 + (k / 11) * (MW - 200); const my = (v) => (v >= 50 ? 20 + (1 - (v - 50) / 50) * 420 : 440 + ((50 - v) / 50) * 100);
     const lineaAnno = (a) => { let d = ''; let pen = false; MENSILE[a].forEach((v, k) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${mx(k).toFixed(1)},${my(v).toFixed(1)} `; pen = true; }); return d; };
     const ultimo = (a) => { const v = MENSILE[a]; let k = v.length - 1; while (v[k] == null) k--; return [k, v[k]]; };
     const AN_E = { 2024: '🕰️', 2025: '🏆', 2026: '🔥' };
@@ -395,7 +417,7 @@
       render: () => `<div class="a2 mensile">${head(E, 'mensile', 'Tre stagioni a confronto', 'Presenza media, mese per mese')}
         <div class="mens-chart">
           <svg viewBox="0 0 ${MW} ${MH}" width="${MW}" height="${MH}">
-            ${[50, 75, 100].map((v) => `<line class="grid" x1="80" x2="${MW - 100}" y1="${my(v)}" y2="${my(v)}"/><text class="ylab" x="66" y="${my(v) + 8}">${v}%</text>`).join('')}
+            ${[0, 50, 75, 100].map((v) => `<line class="grid" x1="80" x2="${MW - 100}" y1="${my(v)}" y2="${my(v)}"/><text class="ylab" x="66" y="${my(v) + 8}">${v}%</text>`).join('')}
             ${MESI.map((m, k) => `<text class="xlab" x="${mx(k)}" y="${MH - 12}">${m}</text>`).join('')}
             ${ANNI.map((a, i) => { const [k, v] = ultimo(a); return `<g class="mens-y y${a}" data-at="${i + 1}"><path class="yl y${a}" d="${lineaAnno(a)}" pathLength="1000"/><text class="mens-end" x="${mx(k) + 18}" y="${my(v) + 9 + (a === '2024' ? 40 : 0)}">${a}</text></g>`; }).join('')}
           </svg>
@@ -449,6 +471,7 @@
       }
     };
 
-    return [numeri, catalogo, registro, andamento, confronto, record, mensile, ognuno];
+    ognuno.late = true; // spoilera la classifica: va dopo la premiazione
+    return [numeri, catalogo, registro, andamento, confronto, mensile, merdosi, top, ognuno];
   });
 })();

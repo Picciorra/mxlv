@@ -320,7 +320,17 @@
     else if (cmd === 'prev') prev();
     else if (cmd === 'first') go(0);
     else if (cmd.startsWith('goto:')) go(+cmd.slice(5));
-    else if (cmd === 'muto') { if (window.GALA_MUTE) window.GALA_MUTE(); }
+    else if (cmd === 'muto') { if (window.GALA_MUTE) window.GALA_MUTE(); setTimeout(reportState, 400); }
+    else if (cmd.startsWith('jingle:') && st.el) {
+      const b = st.el.querySelector(`[data-jingle="${cmd.slice(7)}"]`);
+      if (b && !b.classList.contains('missing')) b.click();
+      setTimeout(reportState, 700);
+    }
+    else if (cmd === 'video' && st.el) {
+      const v = st.el.querySelector('video');
+      if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); }
+      setTimeout(reportState, 400);
+    }
     else if (cmd === 'ricarica') { st.devs.clear(); st.room = []; loadData().then(() => show(st.i, st.step, 0)).catch(() => {}); }
     else if ((cmd === 'si' || cmd === 'no') && SLIDES[st.i].isVerdict && st.el) { st.step = 1; pickVerdict(st.el, cmd); reportState(); }
     else if (['giusto', 'sbagliato', 'sigla'].includes(cmd) && SLIDES[st.i].onCmd && st.el) SLIDES[st.i].onCmd(st.el, cmd);
@@ -349,7 +359,17 @@
     const row = pollRow(s);
     let title = s.title;
     if (s.steps) title += ` (${st.step}/${s.steps})`;
-    sb().rpc('regia_state', { p_key: st.pin, p_session: st.session, p_slide: st.i, p_total: SLIDES.length, p_title: title, p_next: n ? n.title : 'Fine', p_poll: row ? row.id : null })
+    // Tutto quello che si può toccare sulla slide va anche sul telecomando.
+    const actions = [];
+    if (st.el) {
+      st.el.querySelectorAll('[data-jingle]').forEach((b) => {
+        const l = b.querySelector('.jg-l');
+        actions.push({ cmd: 'jingle:' + b.dataset.jingle, label: (l ? l.textContent : b.textContent).trim(), on: b.classList.contains('on') });
+      });
+      const v = st.el.querySelector('video');
+      if (v) actions.push({ cmd: 'video', label: 'Video', on: !v.paused });
+    }
+    sb().rpc('regia_state', { p_key: st.pin, p_session: st.session, p_slide: st.i, p_total: SLIDES.length, p_title: title, p_next: n ? n.title : 'Fine', p_poll: row ? row.id : null, p_actions: actions.length ? actions : null })
       .then(({ data, error }) => { if (!error && data === false && st.active) loseControl(''); }, () => {});
   }
 
@@ -764,6 +784,10 @@
     const c = document.getElementById('hud-count'); if (c) c.textContent = `${st.i + 1}/${SLIDES.length}`;
   }
 
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-jingle]')) setTimeout(reportState, 700); }, true);
+  document.addEventListener('ended', () => setTimeout(reportState, 200), true);
+  document.addEventListener('pause', () => setTimeout(reportState, 200), true);
+  document.addEventListener('play', () => setTimeout(reportState, 200), true);
   document.getElementById('hud-next').addEventListener('click', next);
   document.getElementById('hud-prev').addEventListener('click', prev);
   function toggleFs() {

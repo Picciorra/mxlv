@@ -1404,7 +1404,7 @@ function setPin(v) { try { if (v) localStorage.setItem(PIN_KEY, v); else localSt
 
 async function remoteFetch() {
   const sb = await loadSupabase();
-  const { data, error } = await sb.from('gala_remote').select('slide,total,title,next_title,poll_id,state_at,device').eq('id', 1).maybeSingle();
+  const { data, error } = await sb.from('gala_remote').select('slide,total,title,next_title,poll_id,state_at,device,actions').eq('id', 1).maybeSingle();
   if (error) throw error;
   remote.row = data;
   remote.poll = null; remote.votes = 0;
@@ -1473,6 +1473,10 @@ function remoteBody() {
       <button type="button" class="remote-big prev" data-cmd="prev" aria-label="Slide precedente">Indietro</button>
       <button type="button" class="remote-big next" data-cmd="next" aria-label="Slide successiva">Avanti</button>
     </div>
+    ${Array.isArray(r.actions) && r.actions.length ? `<section class="card remote-quiz">
+      <span class="remote-label">Su questa slide</span>
+      ${r.actions.map((a) => `<button type="button" class="remote-btn${a.on ? ' accent' : ''}" data-cmd="${esc(a.cmd)}">${a.on ? '❚❚' : '▶'} ${esc(a.label)}</button>`).join('')}
+    </section>` : ''}
     <button type="button" class="remote-btn remote-mute" data-cmd="muto">🔇 Ferma la musica</button>
     ${pollCard}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
@@ -1481,7 +1485,6 @@ function remoteBody() {
         <button type="button" class="remote-btn quiz-ok" data-cmd="giusto">✅ Giusto</button>
         <button type="button" class="remote-btn quiz-ko" data-cmd="sbagliato">❌ Sbagliato</button>
       </div>
-      <button type="button" class="remote-btn" data-cmd="sigla">⏯ Sigla play/pausa</button>
     </section>` : ''}
     <section class="card remote-names">
       <span class="remote-label">Nomi presi dai telefoni (${remote.taken.length})</span>

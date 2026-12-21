@@ -1404,7 +1404,7 @@ function setPin(v) { try { if (v) localStorage.setItem(PIN_KEY, v); else localSt
 
 async function remoteFetch() {
   const sb = await loadSupabase();
-  const { data, error } = await sb.from('gala_remote').select('slide,total,title,next_title,poll_id,state_at,device,actions').eq('id', 1).maybeSingle();
+  const { data, error } = await sb.from('gala_remote').select('slide,total,title,next_title,poll_id,state_at,device,actions,slides').eq('id', 1).maybeSingle();
   if (error) throw error;
   remote.row = data;
   remote.poll = null; remote.votes = 0;
@@ -1469,6 +1469,15 @@ function remoteBody() {
   const playing = list.some((a) => a.on);
   const resume = list.some((a) => a.cmd === 'audio' && a.label === 'Riprendi');
   const audioLabel = playing ? '❚❚ Pausa' : resume ? '▶ Riprendi' : acts.length ? '▶ ' + acts[0].label : '▶ Play';
+  // Selettore delle slide: un menu nativo a altezza fissa, così Avanti, Indietro e play/pausa non si spostano mai.
+  const sl = Array.isArray(r.slides) ? r.slides : [];
+  let curSec = null;
+  const gotoSel = sl.length ? `<label class="remote-goto-wrap"><span class="remote-label">Vai alla slide</span>
+      <select id="remote-goto" class="remote-goto" aria-label="Vai alla slide">${sl.map((x, i) => {
+        const head = x.s !== curSec ? (curSec !== null ? '</optgroup>' : '') + `<optgroup label="${esc(x.s || 'Slide')}">` : '';
+        curSec = x.s;
+        return `${head}<option value="${i}"${i === r.slide ? ' selected' : ''}>${i + 1}. ${esc(x.t)}</option>`;
+      }).join('')}</optgroup></select></label>` : '';
   const audioBtn = `<button type="button" class="remote-btn remote-mute${playing ? ' accent' : ''}" data-cmd="audio" ${playing || resume || acts.length ? '' : 'disabled'}>${esc(audioLabel)}</button>`;
   return `<section class="card remote-now" aria-live="polite">
       <span class="remote-label">In onda, ${r.slide + 1} di ${r.total}</span>
@@ -1481,6 +1490,7 @@ function remoteBody() {
       <button type="button" class="remote-big next" data-cmd="next" aria-label="Slide successiva">Avanti</button>
     </div>
     ${audioBtn}
+    ${gotoSel}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>
       <div class="remote-quiz-btns">
@@ -1517,6 +1527,10 @@ async function remoteCall(fn, args) {
 function paintRemote() {
   const box = document.getElementById('remote-body');
   if (!box) return;
+  // Mentre il menu delle slide è aperto non ridisegno, se no si chiude da solo.
+  const openSel = document.activeElement && document.activeElement.id === 'remote-goto';
+  if (openSel) { remote.pendingPaint = true; return; }
+  remote.pendingPaint = false;
   const rest = document.getElementById('remote-rest');
   const [topHtml, restHtml] = remoteBody().split('<!--rest-->');
   box.innerHTML = topHtml;
@@ -1549,6 +1563,17 @@ function paintRemote() {
       }
     });
     const input = box.querySelector('#remote-pin'); if (input) input.focus();
+  }
+  const sel = box.querySelector('#remote-goto');
+  if (sel) {
+    sel.addEventListener('change', async () => {
+      const n = +sel.value;
+      sel.blur();
+      if (navigator.vibrate) navigator.vibrate(15);
+      try { await remoteCall('regia_cmd', { p_cmd: 'goto:' + n }); } catch (e) { remote.error = true; }
+      paintRemote();
+    });
+    sel.addEventListener('blur', () => { if (remote.pendingPaint) setTimeout(paintRemote, 0); });
   }
   const retry = box.querySelector('#remote-retry');
   if (retry) retry.addEventListener('click', () => { remote.error = false; paintRemote(); remoteReload(); });

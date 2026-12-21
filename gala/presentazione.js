@@ -342,6 +342,15 @@
     st.active = true;
     document.getElementById('taken').hidden = true;
     reportState();
+    sendSlides();
+  }
+
+  // Elenco delle slide per il selettore del telecomando: titolo e sezione.
+  function sendSlides() {
+    if (!st.linked || !st.active) return;
+    const secs = typeof SEZIONI !== 'undefined' ? SEZIONI : [];
+    const list = SLIDES.map((s, i) => { const sec = secs.filter((x) => x.k <= i).pop(); return { t: String(s.title || '').slice(0, 80), s: sec ? sec.name : '' }; });
+    sb().rpc('regia_slides', { p_key: st.pin, p_session: st.session, p_slides: list }).then(() => {}, () => {});
   }
 
   function loseControl(device) {

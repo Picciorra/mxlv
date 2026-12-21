@@ -1176,8 +1176,6 @@ function renderUtility() {
   $content.innerHTML = `
     <div class="title-block"><h1>Utility</h1><p class="muted">Inno, regolamento e Gran Galà</p></div>
 
-    <nav class="util-menu util-top" aria-label="Regia">${UTIL_ITEMS.filter((it) => it.href === '#telecomando').map(utilItem).join('')}</nav>
-
     ${anthemHTML()}
 
     <nav class="util-menu" aria-label="Utility">

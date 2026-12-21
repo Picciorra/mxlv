@@ -1267,7 +1267,8 @@ function galaBody() {
     </section>`;
   }
   const meBar = `<div class="gala-me">${avatar(me)}<span>Voti come <b>${esc(firstName(me))}</b></span><button type="button" class="gala-change" data-voter="">Cambia</button></div>${gala.msg ? `<p class="gala-msg">${esc(gala.msg)}</p>` : ''}`;
-  const p = gala.poll;
+  // Sul telecomando la scheda segue la slide in onda: se la slide non è quella della votazione, sparisce.
+  const p = gala.compact && !(remote.row && remote.row.poll_id === (gala.poll && gala.poll.id)) ? null : gala.poll;
   if (!p && gala.compact) return meBar;
   if (!p) {
     return `${meBar}
@@ -1508,7 +1509,8 @@ function paintRemote() {
   const vbox = document.getElementById('gala-body');
   if (vbox) {
     const show = !!remote.pin;
-    if (show && vbox.hidden) { vbox.hidden = false; paintGala(); }
+    const pid = remote.row ? remote.row.poll_id : null;
+    if (show && (vbox.hidden || vbox.dataset.pid !== String(pid))) { vbox.hidden = false; vbox.dataset.pid = String(pid); paintGala(); }
     else if (!show) vbox.hidden = true;
   }
   const form = box.querySelector('#remote-pin-form');

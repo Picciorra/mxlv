@@ -345,19 +345,19 @@
     // 5b. I record dell'anno: stesse card delle curiosità
     // ---------------------------------------------------------------
     const RECORD = [
-      { e: '🚫', v: '5', l: 'Serate saltate', d: 'Mai così tante: 1 nel 2025, 3 nel 2024 (pausa estiva esclusa)' },
-      { e: '⭐', v: '98%', l: 'I mesi migliori di sempre', d: 'Gennaio e febbraio 2026, quasi sempre tutti' },
-      { e: '❌', v: '102', l: 'Assenze, record negativo', d: '64 nel 2024, 63 nel 2025. Malese da solo ne ha fatte 22' },
-      { e: '🔀', v: '9', l: 'Scambi di chiamata', d: 'Due in più del 2025' },
-      { e: '🏝️', v: '14 serate', l: 'Il posto di sempre', d: 'Laguna Lou in tre anni: 5, 5 e 4' },
-      { e: '🧱', v: '1', l: 'Assenza in tutto l\'anno', d: 'Giacomo, il muro: una sola ❌ in 45 mercoledì' }
+      { e: '🚫', t: 'bad', v: '5', l: 'Serate saltate', d: 'Mai così tante: 1 nel 2025, 3 nel 2024 (pausa estiva esclusa)' },
+      { e: '⭐', t: 'good', v: '98%', l: 'I mesi migliori di sempre', d: 'Gennaio e febbraio 2026, quasi sempre tutti' },
+      { e: '❌', t: 'bad', v: '102', l: 'Assenze, record negativo', d: '64 nel 2024, 63 nel 2025. Malese da solo ne ha fatte 22' },
+      { e: '🔀', t: 'bad', v: '9', l: 'Scambi di chiamata', d: 'Due in più del 2025' },
+      { e: '🏝️', t: 'good', v: '14 serate', l: 'Il posto di sempre', d: 'Laguna Lou in tre anni: 5, 5 e 4' },
+      { e: '🧱', t: 'good', v: '1', l: 'Assenza in tutto l\'anno', d: 'Giacomo, il muro: una sola ❌ in 45 mercoledì' }
     ];
     const record = {
       id: 'record', title: 'I record dell\'anno', kind: 'a2', steps: RECORD.length,
       render: () => `<div class="a2 curiosita">${head(E, 'record', 'La stagione 2026', 'I record dell\'anno')}
-        <div class="cur-grid">${RECORD.map((c, i) => `<div class="cur" data-at="${i + 1}"><div class="cur-in">
+        <div class="cur-grid">${RECORD.map((c, i) => `<div class="cur rec-${c.t}" data-at="${i + 1}"><div class="cur-in">
           <div class="cur-back" aria-hidden="true">?</div>
-          <div class="cur-front"><span class="cur-e">${c.e}</span>${E(`record.v${i}`, esc(c.v), 'b', 'cur-v')}${E(`record.l${i}`, esc(c.l), 'span', 'cur-l')}${E(`record.d${i}`, esc(c.d), 'span', 'cur-d')}</div>
+          <div class="cur-front"><span class="rec-tag">${c.t === 'good' ? '▲ Record positivo' : '▼ Record negativo'}</span><span class="cur-e">${c.e}</span>${E(`record.v${i}`, esc(c.v), 'b', 'cur-v')}${E(`record.l${i}`, esc(c.l), 'span', 'cur-l')}${E(`record.d${i}`, esc(c.d), 'span', 'cur-d')}</div>
         </div></div>`).join('')}</div></div>`,
       onStep: (el, step, from) => { if (step === from + 1) { sfx.whoosh(); later(el, 380, () => (step === RECORD.length ? sfx.fanfare() : sfx.pop())); } }
     };

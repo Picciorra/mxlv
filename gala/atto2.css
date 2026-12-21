@@ -198,3 +198,9 @@
 .mens-leg span { display: flex; align-items: center; gap: 12px; opacity: .25; transition: opacity .5s ease; }
 .mens-leg span.show { opacity: 1; }
 .mens-leg i { width: 34px; height: 8px; border-radius: 4px; background: currentColor; }
+/* Record dell'anno: verde se è un bel record, rosso se è brutto */
+.rec-tag { position: absolute; top: 30px; right: 34px; font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.rec-good .cur-front { border-color: rgba(61,220,132,.55); background: linear-gradient(160deg, rgba(61,220,132,.14), var(--surface) 70%); }
+.rec-good .cur-v, .rec-good .rec-tag { color: #3DDC84; }
+.rec-bad .cur-front { border-color: rgba(255,107,107,.55); background: linear-gradient(160deg, rgba(255,107,107,.14), var(--surface) 70%); }
+.rec-bad .cur-v, .rec-bad .rec-tag { color: #FF6B6B; }

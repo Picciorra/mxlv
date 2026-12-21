@@ -106,7 +106,7 @@
     { e: '✅', l: 'Presenze', v: [277, 388, 327] },
     { e: '📊', l: 'A.R. media annuale', v: [77, 87, 76], suf: '%' },
     { e: '💯', l: 'Serate al completo', v: [5, 8, 7] },
-    { e: '✈️', l: 'Assenze per lavoro', v: [7, 21, 21] },
+    { e: '✈️', l: 'Assenze per lavoro', v: [7, 21, 21], bad: true },
     { e: '🟠', l: 'Bonus usati', v: [5, 16, 10], bad: true }
   ];
   const MENSILE = {
@@ -394,7 +394,7 @@
         <div class="cmp solo">
           <div class="cmp-table">
             <div class="cmp-row cmp-h"><span></span>${ANNI.map((a) => `<b>${a}</b>`).join('')}</div>
-            ${CONFRONTO.map((r, i) => `<div class="cmp-row" data-at="${i + 1}"><span class="cmp-l${r.bad ? ' neg' : ''}"><span class="cmp-e">${r.e}</span>${E(`confronto.r${i}`, esc(r.l), 'span')}</span>${r.v.map((v) => `<b class="${r.bad ? 'neg' : ''}">${v == null ? '–' : v + (r.suf || '')}</b>`).join('')}</div>`).join('')}
+            ${CONFRONTO.map((r, i) => `<div class="cmp-row" data-at="${i + 1}"><span class="cmp-l"><span class="cmp-e">${r.e}</span>${E(`confronto.r${i}`, esc(r.l), 'span')}</span>${r.v.map((v, j) => `<b class="${j === r.v.length - 1 ? (r.bad ? 'neg' : 'pos') : ''}">${v == null ? '–' : v + (r.suf || '')}</b>`).join('')}</div>`).join('')}
             ${E('confronto.nota', 'Nel 2024 eravamo in 9, Giacomo è arrivato nel 2025.', 'p', 'cmp-note')}
           </div>
         </div></div>`,

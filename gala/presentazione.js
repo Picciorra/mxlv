@@ -110,9 +110,8 @@
     { id: 'reg5', title: 'Regolamento: Ritardo', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per il ritardo?', options: ['Sì, nuova emoji ⏰', 'No, oltre i 15 minuti resta ❌', 'No, il ritardo non si punisce'], tag: 'Ritardo', e: '⏰', ctx: 'Oggi un ritardo oltre i 15 minuti vale ❌.' } },
     { id: 'reg6', title: 'Regolamento: Malattia', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per la malattia?', options: ['Sì 🤒, con una prova', 'Sì 🤒, sulla parola', 'No, vale solo 🚑'], tag: 'Malattia', e: '🤒', ctx: 'Oggi 🚑 vale solo per ricoveri, ustioni gravi o fratture.' } },
     { id: 'reg7', title: 'Regolamento: Lavoro', kind: 'poll', poll: { q: 'Sveglia prestissimo per lavoro il giorno dopo: vale ✈️?', options: ['Sì, è lavoro', 'No, è ❌', 'Solo con una prova'], tag: 'Lavoro', e: '✈️' } },
-    { id: 'reg8', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se qualcuno si ritira dal gioco, cosa succede?', options: ['Esce dal gruppo', 'Esce e si prende la penitenza dell\'ultimo', 'Non ci si può ritirare'], tag: 'Ritiro', e: '🏳️' } },
-    { id: 'reg9', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se l\'ultimo si ritira, il penultimo diventa ultimo?', options: ['Sì, si scala tutto', 'No, la penitenza dell\'ultimo salta'], tag: 'Ritiro', e: '🦈' } },
-    { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, con un piccolo bonus in classifica', 'Sì, ma solo per un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
+    { id: 'reg8', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se qualcuno si ritira dal gioco, cosa succede?', options: ['Esce dal gruppo', 'Esce e si prende una penitenza personalizzata scelta dal gruppo', 'Viene rotto di mazzate'], tag: 'Ritiro', e: '🏳️' } },
+    { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, e si guadagnano bonus', 'Sì, ma con un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
 
     // Sezione: Rembrandt Awards
     { id: 'atto5', title: 'Rembrandt Awards', kind: 'divider', render: divider('atto5', '', 'Rembrandt Awards') },
@@ -320,6 +319,15 @@
     else if (cmd === 'first') go(0);
     else if (cmd.startsWith('goto:')) go(+cmd.slice(5));
     else if (cmd === 'muto') { if (window.GALA_MUTE) window.GALA_MUTE(); setTimeout(reportState, 400); }
+    else if (cmd === 'audio') {
+      // Un solo pulsante: se suona qualcosa lo ferma, altrimenti fa partire l'audio della slide (come il tasto M)
+      if (!(window.GALA_MUTE && window.GALA_MUTE()) && st.el) {
+        const b = st.el.querySelector('[data-jingle]:not(.missing)');
+        const v = st.el.querySelector('video');
+        if (b) b.click(); else if (v) v.play().catch(() => {});
+      }
+      setTimeout(reportState, 600);
+    }
     else if (cmd.startsWith('jingle:') && st.el) {
       const b = st.el.querySelector(`[data-jingle="${cmd.slice(7)}"]`);
       if (b && !b.classList.contains('missing')) b.click();
@@ -368,6 +376,8 @@
       const v = st.el.querySelector('video');
       if (v) actions.push({ cmd: 'video', label: 'Video', on: !v.paused });
     }
+    st.playing = !!(window.GALA_PLAYING && window.GALA_PLAYING());
+    if (st.playing) actions.push({ cmd: 'audio', label: 'Musica', on: true });
     sb().rpc('regia_state', { p_key: st.pin, p_session: st.session, p_slide: st.i, p_total: SLIDES.length, p_title: title, p_next: n ? n.title : 'Fine', p_poll: row ? row.id : null, p_actions: actions.length ? actions : null })
       .then(({ data, error }) => { if (!error && data === false && st.active) loseControl(''); }, () => {});
   }
@@ -785,6 +795,8 @@
 
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-jingle]')) setTimeout(reportState, 700); }, true);
   document.addEventListener('ended', () => setTimeout(reportState, 200), true);
+  // Le canzoni automatiche non sono nel DOM: se la musica parte o si ferma da sola, il telecomando lo sa
+  setInterval(() => { if (st.linked && st.active && window.GALA_PLAYING && !!window.GALA_PLAYING() !== !!st.playing) reportState(); }, 1500);
   document.addEventListener('pause', () => setTimeout(reportState, 200), true);
   document.addEventListener('play', () => setTimeout(reportState, 200), true);
   document.getElementById('hud-next').addEventListener('click', next);

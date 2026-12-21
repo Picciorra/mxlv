@@ -1463,6 +1463,16 @@ function remoteBody() {
         <button type="button" class="remote-btn danger" data-poll="reset" ${remote.busy ? 'disabled' : ''}>Azzera voti</button>
       </div>
     </section>` : '';
+  // Un solo pulsante audio, sempre nello stesso punto: ferma se suona qualcosa, altrimenti fa partire l'audio della slide.
+  const acts = Array.isArray(r.actions) ? r.actions.filter((a) => a.cmd !== 'audio') : [];
+  const playing = Array.isArray(r.actions) && r.actions.some((a) => a.on);
+  const onAct = acts.find((a) => a.on);
+  const audioLabel = playing ? '❚❚ Ferma' + (onAct ? ': ' + onAct.label : ' la musica') : acts.length ? '▶ ' + acts[0].label : '🔇 Ferma la musica';
+  const audioBtn = `<button type="button" class="remote-btn remote-mute${playing ? ' accent' : ''}" data-cmd="audio">${esc(audioLabel)}</button>`;
+  const extras = acts.length > 1 ? `<section class="card remote-quiz">
+      <span class="remote-label">Altro su questa slide</span>
+      ${acts.slice(1).map((a) => `<button type="button" class="remote-btn${a.on ? ' accent' : ''}" data-cmd="${esc(a.cmd)}">${a.on ? '❚❚' : '▶'} ${esc(a.label)}</button>`).join('')}
+    </section>` : '';
   return `<section class="card remote-now" aria-live="polite">
       <span class="remote-label">In onda, ${r.slide + 1} di ${r.total}</span>
       <b class="remote-title">${esc(r.title || '')}</b>
@@ -1473,12 +1483,8 @@ function remoteBody() {
       <button type="button" class="remote-big prev" data-cmd="prev" aria-label="Slide precedente">Indietro</button>
       <button type="button" class="remote-big next" data-cmd="next" aria-label="Slide successiva">Avanti</button>
     </div>
-    ${Array.isArray(r.actions) && r.actions.length ? `<section class="card remote-quiz">
-      <span class="remote-label">Su questa slide</span>
-      ${r.actions.map((a) => `<button type="button" class="remote-btn${a.on ? ' accent' : ''}" data-cmd="${esc(a.cmd)}">${a.on ? '❚❚' : '▶'} ${esc(a.label)}</button>`).join('')}
-    </section>` : ''}
-    <button type="button" class="remote-btn remote-mute" data-cmd="muto">🔇 Ferma la musica</button>
-    ${pollCard}
+    ${audioBtn}
+    ${extras}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>
       <div class="remote-quiz-btns">
@@ -1486,6 +1492,8 @@ function remoteBody() {
         <button type="button" class="remote-btn quiz-ko" data-cmd="sbagliato">❌ Sbagliato</button>
       </div>
     </section>` : ''}
+    <!--rest-->
+    ${pollCard}
     <section class="card remote-names">
       <span class="remote-label">Nomi presi dai telefoni (${remote.taken.length})</span>
       <p class="muted small">Se qualcuno ha preso il nome sbagliato o ha cambiato telefono, tocca due volte il suo nome per liberarlo.</p>
@@ -1513,7 +1521,12 @@ async function remoteCall(fn, args) {
 function paintRemote() {
   const box = document.getElementById('remote-body');
   if (!box) return;
-  box.innerHTML = remoteBody();
+  const rest = document.getElementById('remote-rest');
+  const [topHtml, restHtml] = remoteBody().split('<!--rest-->');
+  box.innerHTML = topHtml;
+  if (rest) rest.innerHTML = restHtml || '';
+  const all = (sel) => [...box.querySelectorAll(sel), ...(rest ? rest.querySelectorAll(sel) : [])];
+  const one = (sel) => box.querySelector(sel) || (rest && rest.querySelector(sel));
   const vbox = document.getElementById('gala-body');
   if (vbox) {
     const show = !!remote.pin;
@@ -1543,7 +1556,7 @@ function paintRemote() {
   }
   const retry = box.querySelector('#remote-retry');
   if (retry) retry.addEventListener('click', () => { remote.error = false; paintRemote(); remoteReload(); });
-  box.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', async () => {
+  all('[data-cmd]').forEach((b) => b.addEventListener('click', async () => {
     b.classList.add('sent');
     setTimeout(() => b.classList.remove('sent'), 300);
     if (navigator.vibrate) navigator.vibrate(15);
@@ -1552,7 +1565,7 @@ function paintRemote() {
       if (ok === false) { remote.pin = ''; setPin(''); remote.pinErr = 'Il PIN non è più valido.'; paintRemote(); }
     } catch (e) { remote.error = true; paintRemote(); }
   }));
-  box.querySelectorAll('[data-poll]').forEach((b) => b.addEventListener('click', async () => {
+  all('[data-poll]').forEach((b) => b.addEventListener('click', async () => {
     const act = b.dataset.poll;
     if (!remote.poll) return;
     if (act === 'reset' && !window.confirm('Azzero tutti i voti di questa votazione? Non si può annullare.')) return;
@@ -1561,14 +1574,14 @@ function paintRemote() {
     remote.busy = false;
     await remoteReload();
   }));
-  box.querySelectorAll('[data-free]').forEach((b) => b.addEventListener('click', async () => {
+  all('[data-free]').forEach((b) => b.addEventListener('click', async () => {
     const n = b.dataset.free;
     if (remote.confirmFree !== n) { remote.confirmFree = n; paintRemote(); setTimeout(() => { if (remote.confirmFree === n) { remote.confirmFree = ''; paintRemote(); } }, 4000); return; }
     remote.confirmFree = '';
     try { await remoteCall('regia_unclaim', { p_voter: n }); } catch (e) { /* si riallinea sotto */ }
     await remoteReload();
   }));
-  const fix = box.querySelector('#remote-fix');
+  const fix = one('#remote-fix');
   if (fix) fix.addEventListener('click', async () => {
     if (!window.confirm('Sistemo tutto? Tutti i nomi vengono liberati e ognuno dovrà risceglierlo. I voti restano.')) return;
     remote.busy = true; paintRemote();
@@ -1577,7 +1590,7 @@ function paintRemote() {
     gala.changing = false;
     await remoteReload();
   });
-  const out = box.querySelector('#remote-logout');
+  const out = one('#remote-logout');
   if (out) out.addEventListener('click', () => { remote.pin = ''; setPin(''); paintRemote(); });
 }
 
@@ -1588,15 +1601,16 @@ function renderTelecomando() {
   $content.innerHTML = `
     ${backLink('#utility', 'Utility')}
     <div class="title-block"><h1>Telecomando</h1><p class="muted">Regia della presentazione del Galà</p></div>
+    <div id="remote-body" class="remote-body remote-neutral"></div>
     <div id="gala-body" class="gala-body remote-vote" hidden></div>
-    <div id="remote-body" class="remote-body remote-neutral"></div>`;
+    <div id="remote-rest" class="remote-body remote-neutral"></div>`;
   gala.compact = true; gala.changing = false; gala.msg = '';
   remote.pin = getPin();
   remote.row = null; remote.pinErr = ''; remote.confirmReset = false;
 
   let channel = null;
   let alive = true;
-  // Anche chi tiene il telecomando vota: la scheda col suo nome sta sopra i comandi, con i colori dell'app.
+  // Anche chi tiene il telecomando vota: la scheda col suo nome sta sotto i comandi della slide, con i colori dell'app.
   const galaReload = () => galaFetch().then(() => alive && paintGala()).catch(() => { if (alive) { gala.error = true; paintGala(); } });
   // Presenza: anche chi tiene il telecomando si accende sulla copertina "tirate fuori il telefono".
   const joinPresence = () => {

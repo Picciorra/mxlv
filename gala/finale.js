@@ -137,6 +137,7 @@
     return any;
   }
   window.GALA_MUTE = mute;
+  window.GALA_PLAYING = () => jingles.anyPlaying() || [...document.querySelectorAll('.slide audio, .slide video')].some((m) => !m.paused);
   // Tasto M: se c'è musica la ferma; se è tutto zitto, fa partire il pulsante audio della slide
   addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'm' || (e.target && (e.target.isContentEditable || (e.target.closest && e.target.closest('input, select'))))) return;

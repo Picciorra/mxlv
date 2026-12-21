@@ -1463,16 +1463,13 @@ function remoteBody() {
         <button type="button" class="remote-btn danger" data-poll="reset" ${remote.busy ? 'disabled' : ''}>Azzera voti</button>
       </div>
     </section>` : '';
-  // Un solo pulsante audio, sempre nello stesso punto: ferma se suona qualcosa, altrimenti fa partire l'audio della slide.
-  const acts = Array.isArray(r.actions) ? r.actions.filter((a) => a.cmd !== 'audio') : [];
-  const playing = Array.isArray(r.actions) && r.actions.some((a) => a.on);
-  const onAct = acts.find((a) => a.on);
-  const audioLabel = playing ? '❚❚ Ferma' + (onAct ? ': ' + onAct.label : ' la musica') : acts.length ? '▶ ' + acts[0].label : '🔇 Ferma la musica';
-  const audioBtn = `<button type="button" class="remote-btn remote-mute${playing ? ' accent' : ''}" data-cmd="audio">${esc(audioLabel)}</button>`;
-  const extras = acts.length > 1 ? `<section class="card remote-quiz">
-      <span class="remote-label">Altro su questa slide</span>
-      ${acts.slice(1).map((a) => `<button type="button" class="remote-btn${a.on ? ' accent' : ''}" data-cmd="${esc(a.cmd)}">${a.on ? '❚❚' : '▶'} ${esc(a.label)}</button>`).join('')}
-    </section>` : '';
+  // Un solo play/pausa per tutta la presentazione, sempre nello stesso punto (come il tasto M).
+  const list = Array.isArray(r.actions) ? r.actions : [];
+  const acts = list.filter((a) => a.cmd !== 'audio');
+  const playing = list.some((a) => a.on);
+  const resume = list.some((a) => a.cmd === 'audio' && a.label === 'Riprendi');
+  const audioLabel = playing ? '❚❚ Pausa' : resume ? '▶ Riprendi' : acts.length ? '▶ ' + acts[0].label : '▶ Play';
+  const audioBtn = `<button type="button" class="remote-btn remote-mute${playing ? ' accent' : ''}" data-cmd="audio" ${playing || resume || acts.length ? '' : 'disabled'}>${esc(audioLabel)}</button>`;
   return `<section class="card remote-now" aria-live="polite">
       <span class="remote-label">In onda, ${r.slide + 1} di ${r.total}</span>
       <b class="remote-title">${esc(r.title || '')}</b>
@@ -1484,7 +1481,6 @@ function remoteBody() {
       <button type="button" class="remote-big next" data-cmd="next" aria-label="Slide successiva">Avanti</button>
     </div>
     ${audioBtn}
-    ${extras}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>
       <div class="remote-quiz-btns">

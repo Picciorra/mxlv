@@ -319,15 +319,7 @@
     else if (cmd === 'first') go(0);
     else if (cmd.startsWith('goto:')) go(+cmd.slice(5));
     else if (cmd === 'muto') { if (window.GALA_MUTE) window.GALA_MUTE(); setTimeout(reportState, 400); }
-    else if (cmd === 'audio') {
-      // Un solo pulsante: se suona qualcosa lo ferma, altrimenti fa partire l'audio della slide (come il tasto M)
-      if (!(window.GALA_MUTE && window.GALA_MUTE()) && st.el) {
-        const b = st.el.querySelector('[data-jingle]:not(.missing)');
-        const v = st.el.querySelector('video');
-        if (b) b.click(); else if (v) v.play().catch(() => {});
-      }
-      setTimeout(reportState, 600);
-    }
+    else if (cmd === 'audio') { if (window.GALA_TOGGLE) window.GALA_TOGGLE(); setTimeout(reportState, 600); }
     else if (cmd.startsWith('jingle:') && st.el) {
       const b = st.el.querySelector(`[data-jingle="${cmd.slice(7)}"]`);
       if (b && !b.classList.contains('missing')) b.click();
@@ -378,6 +370,7 @@
     }
     st.playing = !!(window.GALA_PLAYING && window.GALA_PLAYING());
     if (st.playing) actions.push({ cmd: 'audio', label: 'Musica', on: true });
+    else if (window.GALA_CAN_RESUME && window.GALA_CAN_RESUME()) actions.push({ cmd: 'audio', label: 'Riprendi', on: false });
     sb().rpc('regia_state', { p_key: st.pin, p_session: st.session, p_slide: st.i, p_total: SLIDES.length, p_title: title, p_next: n ? n.title : 'Fine', p_poll: row ? row.id : null, p_actions: actions.length ? actions : null })
       .then(({ data, error }) => { if (!error && data === false && st.active) loseControl(''); }, () => {});
   }

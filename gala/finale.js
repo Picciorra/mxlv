@@ -87,7 +87,7 @@
       const u = await load(key); if (!u) return false;
       const a = players[key] || (players[key] = new Audio(u));
       a.loop = !!LOOP[key];
-      if (a.src !== u) a.src = u;
+      if (a.src !== new URL(u, location.href).href) a.src = u;
       if (restart) a.currentTime = 0;
       a.play().catch(() => {});
       return true;
@@ -96,8 +96,9 @@
     function stopAll() { Object.keys(players).forEach(stop); }
     const playing = (key) => !!(players[key] && !players[key].paused);
     const anyPlaying = () => Object.keys(players).some(playing);
+    const playingKeys = () => Object.keys(players).filter(playing);
     const time = (key) => (players[key] ? players[key].currentTime : 0);
-    return { load, pick, play, stop, stopAll, playing, anyPlaying, time };
+    return { load, pick, play, stop, stopAll, playing, anyPlaying, playingKeys, time };
   })();
   window.GALA_JINGLES = jingles;
 
@@ -127,22 +128,41 @@
       const iv = setInterval(() => { if (!el.isConnected) { clearInterval(iv); return; } paint(); }, 700);
     }
   }
-  // Muto: ferma tutta la musica e i video che suonano, in qualunque slide (tasto M o telecomando)
+  // Un solo play/pausa per tutta la presentazione (tasto M e telecomando):
+  // se suona qualcosa lo mette in pausa; se no riprende quello messo in pausa su questa slide; se no fa partire l'audio della slide.
+  let held = { slide: null, list: [] };
+  const liveMedia = () => [...document.querySelectorAll('.slide audio, .slide video')].filter((m) => !m.paused);
   function mute() {
-    const media = [...document.querySelectorAll('.slide audio, .slide video')].filter((m) => !m.paused);
-    const any = jingles.anyPlaying() || media.length > 0;
+    const media = liveMedia();
+    const keys = jingles.playingKeys();
+    if (!media.length && !keys.length) return false;
+    held = { slide: document.querySelector('.slide.in'), list: [...keys.map((k) => ({ k })), ...media.map((m) => ({ m }))] };
     jingles.stopAll();
     media.forEach((m) => m.pause());
-    document.querySelectorAll('[data-jingle].on, [data-jingle].playing').forEach((b) => b.classList.remove('on', 'playing'));
-    return any;
+    return true;
+  }
+  const canResume = () => !!(held.list.length && held.slide && held.slide.isConnected && held.slide.classList.contains('in'));
+  function toggle() {
+    if (mute()) return 'pausa';
+    if (canResume()) {
+      held.list.forEach((p) => (p.k ? jingles.play(p.k, { restart: false }) : p.m.play().catch(() => {})));
+      held = { slide: null, list: [] };
+      return 'riprende';
+    }
+    held = { slide: null, list: [] };
+    const b = document.querySelector('.slide.in [data-jingle]:not(.missing)');
+    if (b) { b.click(); return 'parte'; }
+    const v = document.querySelector('.slide.in video, .slide.in audio');
+    if (v) { v.play().catch(() => {}); return 'parte'; }
+    return null;
   }
   window.GALA_MUTE = mute;
-  window.GALA_PLAYING = () => jingles.anyPlaying() || [...document.querySelectorAll('.slide audio, .slide video')].some((m) => !m.paused);
-  // Tasto M: se c'è musica la ferma; se è tutto zitto, fa partire il pulsante audio della slide
+  window.GALA_TOGGLE = toggle;
+  window.GALA_CAN_RESUME = canResume;
+  window.GALA_PLAYING = () => jingles.anyPlaying() || liveMedia().length > 0;
   addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'm' || (e.target && (e.target.isContentEditable || (e.target.closest && e.target.closest('input, select'))))) return;
-    if (mute()) return;
-    const b = document.querySelector('.slide.in [data-jingle]'); if (b) b.click();
+    toggle();
   });
 
   window.GALA_AUDIO = { btn: audioBtn, bind: bindAudio };

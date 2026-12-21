@@ -145,6 +145,7 @@
     { id: 'atto7', title: 'Fioretti', kind: 'divider', render: divider('atto7', '', 'I fioretti') },
     FIN.scrivi,
     FIN.lettura,
+    FIN.loop,
     FIN.ultima,
     FIN.programma,
 
@@ -326,7 +327,7 @@
       setTimeout(reportState, 700);
     }
     else if (cmd === 'video' && st.el) {
-      const v = st.el.querySelector('video');
+      const v = st.el.querySelector('video:not([data-bg])');
       if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); }
       setTimeout(reportState, 400);
     }
@@ -374,7 +375,7 @@
         const l = b.querySelector('.jg-l');
         actions.push({ cmd: 'jingle:' + b.dataset.jingle, label: (l ? l.textContent : b.textContent).trim(), on: b.classList.contains('on') });
       });
-      const v = st.el.querySelector('video');
+      const v = st.el.querySelector('video:not([data-bg])');
       if (v) actions.push({ cmd: 'video', label: 'Video', on: !v.paused });
     }
     st.playing = !!(window.GALA_PLAYING && window.GALA_PLAYING());

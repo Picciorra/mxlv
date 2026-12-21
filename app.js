@@ -1494,6 +1494,7 @@ function remoteBody() {
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>
       <div class="remote-quiz-btns">
+        <button type="button" class="remote-btn" data-cmd="sigla">🎵 Sigla</button>
         <button type="button" class="remote-btn quiz-ok" data-cmd="giusto">✅ Giusto</button>
         <button type="button" class="remote-btn quiz-ko" data-cmd="sbagliato">❌ Sbagliato</button>
       </div>

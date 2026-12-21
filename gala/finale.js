@@ -131,7 +131,7 @@
   // Un solo play/pausa per tutta la presentazione (tasto M e telecomando):
   // se suona qualcosa lo mette in pausa; se no riprende quello messo in pausa su questa slide; se no fa partire l'audio della slide.
   let held = { slide: null, list: [] };
-  const liveMedia = () => [...document.querySelectorAll('.slide audio, .slide video')].filter((m) => !m.paused);
+  const liveMedia = () => [...document.querySelectorAll('.slide audio, .slide video:not([data-bg])')].filter((m) => !m.paused);
   function mute() {
     const media = liveMedia();
     const keys = jingles.playingKeys();
@@ -152,7 +152,7 @@
     held = { slide: null, list: [] };
     const b = document.querySelector('.slide.in [data-jingle]:not(.missing)');
     if (b) { b.click(); return 'parte'; }
-    const v = document.querySelector('.slide.in video, .slide.in audio');
+    const v = document.querySelector('.slide.in video:not([data-bg]), .slide.in audio');
     if (v) { v.play().catch(() => {}); return 'parte'; }
     return null;
   }
@@ -439,6 +439,17 @@
         else if (cmd === 'sigla') { if (jingles.playing('milionario')) jingles.stop('milionario'); else { jingles.stop('esatta'); jingles.play('milionario', { restart: false }); } }
       }
     };
+    // Subito dopo: solo il video "Chi vuol essere Taccagnardo" in loop, muto, con sigla e Giusto/Sbagliato come prima.
+    const loop = {
+      id: 'fioretti-loop', title: 'La lettura dei fioretti: video in loop', kind: 'fio', black: true, quiz: true, render: () => `<div class="fio-loop">
+        <video data-bg src="gala/media/fioretti-loop.mp4" muted loop playsinline autoplay preload="auto"></video>
+        <div class="fio-loop-btn">${audioBtn('milionario', 'Sigla del Milionario')}</div>
+        <div class="quiz" aria-live="polite"><span class="quiz-e"></span><span class="quiz-t"></span></div>
+      </div>`,
+      onEnter: (el) => { bindAudio(el); const v = el.querySelector('video'); if (v) { v.currentTime = 0; v.play().catch(() => {}); } },
+      onLeave: () => { jingles.stop('milionario'); jingles.stop('esatta'); },
+      onCmd: lettura.onCmd
+    };
     const ultima = awards('ultima', 'L\'ultima premiazione', 'I fioretti 2026', [
       { c: 'Mr. Consistenza', prize: '🏆 Coppa', song: 'champions' },
       { c: 'Mr. Tarallo', prize: '🥨 Taralli napoletani', song: 'tarantella' }
@@ -472,6 +483,6 @@
       }
     };
 
-    return { awards, oscar, rap, premiazione, luci, podio, primo, scrivi, lettura, ultima, programma };
+    return { awards, oscar, rap, premiazione, luci, podio, primo, scrivi, lettura, loop, ultima, programma };
   };
 })();

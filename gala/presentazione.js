@@ -249,6 +249,18 @@
     });
   }
 
+  // Chi ha scelto il nome sul telefono (o ha riaperto l'app) nelle ultime ore si accende:
+  // lo dice il database, quindi funziona anche se il telefono si blocca o la presenza in tempo reale non arriva.
+  async function pollRoom() {
+    const c = sb();
+    if (!c || !st.el || !st.el.querySelector('[data-room]')) return;
+    const { data, error } = await c.rpc('room_voters');
+    if (error) return;
+    st.room = (data || []).map((x) => (typeof x === 'string' ? x : x.room_voters));
+    paintRoom(st.el);
+  }
+  setInterval(pollRoom, 2500);
+
   function paintRoom(root) {
     const box = root && root.querySelector('[data-room]');
     if (!box) return;
@@ -259,7 +271,7 @@
       box.innerHTML = names.map((n) => `<div class="room-face" data-n="${esc(n)}"><span class="rf-img">${avatar(n)}</span><span class="rf-name">${esc(firstName(n))}</span></div>`).join('');
     }
     let on = 0;
-    const lit = new Set(st.devs.values());
+    const lit = new Set([...st.devs.values(), ...(st.room || [])]);
     box.querySelectorAll('.room-face').forEach((f) => { const on1 = lit.has(f.dataset.n); f.classList.toggle('on', on1); if (on1) on++; });
     const cnt = root.querySelector('[data-room-count]');
     if (cnt) cnt.textContent = `${on} su ${names.length}`;

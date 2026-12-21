@@ -1460,7 +1460,7 @@ function remoteBody() {
         ${p.status === 'open'
           ? `<button type="button" class="remote-btn accent" data-poll="close" ${remote.busy ? 'disabled' : ''}>Chiudi votazione</button>`
           : `<button type="button" class="remote-btn" data-poll="open" ${remote.busy ? 'disabled' : ''}>${p.status === 'closed' ? 'Riapri' : 'Apri'} votazione</button>`}
-        <button type="button" class="remote-btn danger" data-poll="reset" ${remote.busy ? 'disabled' : ''}>${remote.confirmReset ? 'Sicuro? Tocca di nuovo' : 'Azzera voti'}</button>
+        <button type="button" class="remote-btn danger" data-poll="reset" ${remote.busy ? 'disabled' : ''}>Azzera voti</button>
       </div>
     </section>` : '';
   return `<section class="card remote-now" aria-live="polite">
@@ -1489,6 +1489,11 @@ function remoteBody() {
       <div class="remote-names-list">
         ${remote.taken.length ? remote.taken.map((n) => `<button type="button" class="remote-btn" data-free="${esc(n)}">${remote.confirmFree === n ? 'Libero ' + esc(firstName(n)) + '?' : esc(firstName(n))}</button>`).join('') : '<span class="muted small">Nessuno, per ora.</span>'}
       </div>
+    </section>
+    <section class="card remote-names">
+      <span class="remote-label">Qualcosa non va?</span>
+      <p class="muted small">Libera tutti i nomi (ognuno lo risceglie), chiude le votazioni rimaste aperte fuori dalla slide in onda, riapre quelle senza voti e ricarica la presentazione. I voti dati restano.</p>
+      <button type="button" class="remote-btn" id="remote-fix" ${remote.busy ? 'disabled' : ''}>🛠 Sistema tutto</button>
     </section>
     <div class="remote-foot">
       <button type="button" class="btn-ghost" data-cmd="first">Torna all'inizio</button>
@@ -1547,8 +1552,8 @@ function paintRemote() {
   box.querySelectorAll('[data-poll]').forEach((b) => b.addEventListener('click', async () => {
     const act = b.dataset.poll;
     if (!remote.poll) return;
-    if (act === 'reset' && !remote.confirmReset) { remote.confirmReset = true; paintRemote(); setTimeout(() => { remote.confirmReset = false; paintRemote(); }, 4000); return; }
-    remote.confirmReset = false; remote.busy = true; paintRemote();
+    if (act === 'reset' && !window.confirm('Azzero tutti i voti di questa votazione? Non si può annullare.')) return;
+    remote.busy = true; paintRemote();
     try { await remoteCall('regia_' + act, { p_poll: remote.poll.id }); } catch (e) { /* lo stato si riallinea sotto */ }
     remote.busy = false;
     await remoteReload();
@@ -1560,6 +1565,15 @@ function paintRemote() {
     try { await remoteCall('regia_unclaim', { p_voter: n }); } catch (e) { /* si riallinea sotto */ }
     await remoteReload();
   }));
+  const fix = box.querySelector('#remote-fix');
+  if (fix) fix.addEventListener('click', async () => {
+    if (!window.confirm('Sistemo tutto? Tutti i nomi vengono liberati e ognuno dovrà risceglierlo. I voti restano.')) return;
+    remote.busy = true; paintRemote();
+    try { await remoteCall('regia_fix', {}); } catch (e) { /* si riallinea sotto */ }
+    remote.busy = false;
+    gala.changing = false;
+    await remoteReload();
+  });
   const out = box.querySelector('#remote-logout');
   if (out) out.addEventListener('click', () => { remote.pin = ''; setPin(''); paintRemote(); });
 }

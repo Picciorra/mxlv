@@ -1796,6 +1796,10 @@ function render() {
   });
 
   paintGalaAlert(route);
+  // Nella schermata Utility, al posto di Aggiorna c'è la scorciatoia per il Telecomando.
+  const onUtil = route.name === 'utility';
+  $refresh.hidden = onUtil;
+  document.getElementById('remote-link').hidden = !onUtil;
 
   if (route.tab === 'classifica' && clsLocked() && !unlockedNow) {
     // Gia' a schermo: non ridisegnare, se no si perde quello che stai scrivendo.

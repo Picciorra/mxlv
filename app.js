@@ -1233,7 +1233,7 @@ async function galaFetch() {
   let mineR = null; let takenR = null;
   const [vr, pr] = await Promise.all([
     gala.voters.length ? Promise.resolve({ data: gala.voters }) : sb.from('voters').select('name').order('ord'),
-    sb.from('polls').select('id,question,options,status').eq('status', 'open').maybeSingle(),
+    sb.from('polls').select('id,question,options,status,only_voter').eq('status', 'open').maybeSingle(),
     sb.rpc('my_voter', { p_token: voteToken() }),
     sb.rpc('taken_voters')
   ]).then(([a, b, c, d]) => { mineR = c; takenR = d; return [a, b]; });
@@ -1278,8 +1278,16 @@ function galaBody() {
       <div><b>In attesa della prossima domanda</b><p class="muted small">Quando parte una votazione sulla TV, la domanda compare qui da sola.</p></div>
     </div>`;
   }
+  if (p.only_voter && p.only_voter !== me) {
+    return `${meBar}
+  <section class="card gala-poll" aria-live="polite">
+    <span class="gala-live"><span class="live-dot" aria-hidden="true"></span>Votazione aperta</span>
+    <h2 class="gala-q">${esc(p.question)}</h2>
+    <p class="muted gala-p">Questa la decide solo <b>${esc(firstName(p.only_voter))}</b>. Tu goditi lo spettacolo.</p>
+  </section>`;
+  }
   const mine = gala.votes.find((v) => v.voter === me);
-  const total = gala.voters.length;
+  const total = p.only_voter ? 1 : gala.voters.length;
   return `${meBar}
   <section class="card gala-poll" aria-live="polite">
     <span class="gala-live"><span class="live-dot" aria-hidden="true"></span>Votazione aperta</span>
@@ -1468,13 +1476,6 @@ function remoteBody() {
     </div>
     <button type="button" class="remote-btn remote-mute" data-cmd="muto">🔇 Ferma la musica</button>
     ${pollCard}
-    ${/^Dentro Peppe/.test(r.title || '') ? `<section class="card remote-quiz">
-      <span class="remote-label">Dentro Peppe?</span>
-      <div class="remote-quiz-btns">
-        <button type="button" class="remote-btn quiz-ok" data-cmd="si">✅ Sì, dentro</button>
-        <button type="button" class="remote-btn quiz-ko" data-cmd="no">❌ No</button>
-      </div>
-    </section>` : ''}
     ${/^La lettura dei fioretti/.test(r.title || '') ? `<section class="card remote-quiz">
       <span class="remote-label">Fioretti</span>
       <div class="remote-quiz-btns">

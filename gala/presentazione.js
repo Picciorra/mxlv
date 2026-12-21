@@ -526,8 +526,10 @@
   async function enterPoll(s) {
     const row = pollRow(s);
     if (!row) { paintPoll(); return; }
-    if (row.status === 'closed') { st.step = 1; paintPoll(); return; }
-    if (row.status === 'draft' && st.active && st.step === 0) {
+    // Chiusa senza nessun voto (es. ci si è solo passati sopra durante una prova): si riapre da sola.
+    const empty = row.status === 'closed' && !st.votes.some((v) => v.poll_id === row.id);
+    if (row.status === 'closed' && !(empty && st.active)) { st.step = 1; paintPoll(); return; }
+    if ((row.status === 'draft' || empty) && st.active && st.step === 0) {
       await sb().rpc('regia_open', { p_key: st.pin, p_poll: row.id });
       row.status = 'open';
     }

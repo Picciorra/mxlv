@@ -290,7 +290,7 @@
     // Scheda di ogni giocatore (dati del registro 2026): figurina 3D dell'app + bento con andamento e numeri.
     const SCHEDA = {
       'Gianluca Brunello': { ar: 52.2, pr: 24, st: 10, ch: 2, y: [7, 7, 10], t: 'Dallo sciopero all\'ultimo posto: <b>da 7° a 10°</b>.' },
-      'Cesare Zanichelli': { ar: 61.4, pr: 27, st: 15, ch: 4, y: [9, 9, 9], t: 'Stessa posizione del 2025 e la <b>seconda striscia più lunga</b> dell\'anno.' },
+      'Cesare Zanichelli': { ar: 61.4, pr: 27, st: 15, ch: 4, y: [9, 9, 9], t: 'Stessa posizione del 2025 e il <b>secondo streak più lungo</b> dell\'anno.' },
       'Filippo Fontanesi': { ar: 66.7, pr: 30, st: 9, ch: 4, y: [6, 10, 8], t: 'Il riscatto: <b>da squalo 2025 a 8°</b>.' },
       'Fabrizio Fontana': { ar: 77.5, pr: 31, st: 10, ch: 5, y: [8, 4, 7], t: 'Il re delle trasferte: <b>6 ✈️ per lavoro</b>.' },
       'Mattia Piccinelli': { ar: 79.5, pr: 35, st: 12, ch: 5, y: [4, 5, 6], t: '<b>5 chiamate</b>: il più generoso dell\'anno, a pari merito con Fabrizio.' },
@@ -340,7 +340,7 @@
         <div class="pb pb-trend t-${a.tr}" style="--dl:.25s"><span class="pb-l">Andamento in classifica <em>${TREND[a.tr]}</em></span>${a.svg}</div>
         <div class="pb" style="--dl:.4s"><span class="pb-l">A.R. 2026</span><b>${pct(x.ar)}</b></div>
         <div class="pb" style="--dl:.55s"><span class="pb-l">✅ Presenze</span><b>${x.pr}</b><small>su ${GIOCATE} serate</small></div>
-        <div class="pb" style="--dl:.7s"><span class="pb-l">🔥 Striscia migliore</span><b>${x.st}</b><small>mercoledì di fila</small></div>
+        <div class="pb" style="--dl:.7s"><span class="pb-l">🔥 Streak migliore</span><b>${x.st}</b><small>mercoledì di fila</small></div>
         <div class="pb" style="--dl:.85s"><span class="pb-l">📞 Chiamate fatte</span><b>${x.ch}</b><small>nel 2026</small></div>
         <div class="pb pb-story" style="--dl:1s">${E(`premiazione.t${k}`, x.t, 'span')}</div>
       </div>`;

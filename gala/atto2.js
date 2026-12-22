@@ -359,7 +359,7 @@
     ];
     const TOP = [
       { e: '✅', n: 'Il presenzialista', v: '118 ✅', w: 'Davide', d: 'Più presenze in tre anni. Poi Simone (113) e Mattia (110).' },
-      { e: '🔥', n: 'La striscia', v: '28 di fila', w: 'Giacomo', d: 'Presenze consecutive nel 2025, la più lunga di sempre. Simone 27 nel 2024.' },
+      { e: '🔥', n: 'Lo streak', v: '28 di fila', w: 'Giacomo', d: 'Presenze consecutive nel 2025, il più lungo di sempre. Simone 27 nel 2024.' },
       { e: '🧱', n: 'Il muro', v: '3 ❌', w: 'Giacomo', d: 'In due stagioni intere, 94 mercoledì.' },
       { e: '💯', n: 'Il perfetto', v: '0 ❌', w: 'Lorenzo', d: 'Nel 2025: l\'unico a chiudere una stagione senza assenze.' },
       { e: '🪈', n: 'Il pifferaio magico', v: '8,4', w: 'Gianluca', d: 'Presenti in media alle sue 7 chiamate dal 2025: nessuno porta più gente.' },

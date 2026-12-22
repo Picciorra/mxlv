@@ -108,7 +108,7 @@
     { id: 'reg4', title: 'Regolamento: Mister X', kind: 'poll', poll: { q: 'Mister X conta come giocatore per arrivare a 3?', options: ['Sì, sempre', 'Al massimo uno', 'No, contano solo i Rembrandts'], tag: 'Mister X', e: '🕵️', ctx: 'Oggi sotto i 3 Rembrandts la serata si annulla.' } },
     { id: 'reg5', title: 'Regolamento: Ritardo', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per il ritardo?', options: ['Sì, nuova emoji ⏰ e oltre i 25 min ❌', 'No, oltre i 15 min resta ❌', 'A discrezione di chi fa la chiamata: ❌, ⏰ o libero'], tag: 'Ritardo', e: '⏰', ctx: 'Se la approviamo: ⏰ penalizza con 1/2 di ❌.' } },
     { id: 'reg6', title: 'Regolamento: Malattia', kind: 'poll', poll: { q: 'Aggiungiamo un\'emoji per la malattia?', options: ['Sì 🤒, con una prova', 'Sì 🤒, sulla parola', 'No, vale solo 🚑'], tag: 'Malattia', e: '🤒', ctx: 'Oggi 🚑 vale solo per ricoveri, ustioni gravi o fratture.' } },
-    { id: 'reg7', title: 'Regolamento: Lavoro', kind: 'poll', poll: { q: 'Sveglia prestissimo per lavoro il giorno dopo: vale ✈️?', options: ['Sì, è lavoro', 'No, è ❌', 'Solo con una prova'], tag: 'Lavoro', e: '✈️' } },
+    { id: 'reg7', title: 'Regolamento: Lavoro', kind: 'poll', poll: { q: 'Assenza dovuta a sveglia prestissimo per lavoro il giorno dopo: vale ✈️?', options: ['Sì, se entro le 5:30AM ✈️', 'Sì, se entro le 5:30AM ✈️ con prova fotografica', 'No, è ❌'], tag: 'Lavoro', e: '✈️' } },
     { id: 'reg8', title: 'Regolamento: Ritiro', kind: 'poll', poll: { q: 'Se qualcuno si ritira dal gioco, cosa succede?', options: ['Esce dal gruppo', 'Esce e si prende una penitenza personalizzata scelta dal gruppo', 'Viene rotto di mazzate'], tag: 'Ritiro', e: '🏳️' } },
     { id: 'reg10', title: 'Regolamento: Novità 2027', kind: 'poll', poll: { q: 'Nel 2027 conta anche chi vince l\'attività?', options: ['Sì, e si guadagnano bonus', 'Sì, ma con un premio a parte', 'No, conta solo esserci'], tag: 'Novità 2027', e: '🏆', ctx: 'Esempio: chi vince a basket o fa più punti a VR Zombie.' } },
 
@@ -508,7 +508,7 @@
       </div>
       <div class="q-block">
         ${P.tag ? `<div class="q-tag">${P.e ? `<span class="q-e">${P.e}</span>` : ''}${esc(P.tag)}</div>` : ''}
-        <h2 class="question">${esc(P.q)}</h2>
+        <h2 class="question${P.q.length > 52 ? ' long' : ''}">${esc(P.q)}</h2>
         ${P.ctx ? `<p class="q-ctx">${esc(P.ctx)}</p>` : ''}
         ${P.cons ? `<ul class="q-cons">${P.cons.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
       </div>

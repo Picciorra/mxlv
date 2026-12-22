@@ -182,8 +182,9 @@
         <div class="aw-stage">
           <div class="aw-intro">🏆</div>
           ${list.map((a, i) => `<div class="aw-card" data-k="${i}">
-            <div class="aw-num">${i + 1} di ${list.length}${a.prize ? `<span class="aw-prize">${typeof a.prize === 'string' ? esc(a.prize) : '🎁 Con premio'}</span>` : ''}</div>
+            <div class="aw-num">${i + 1} di ${list.length}${a.prize ? `<span class="aw-prize">🎁 Con premio</span>` : ''}</div>
             ${E(`${id}.c${i}`, esc(a.c), 'h3', 'aw-cat')}
+            ${typeof a.prize === 'string' ? `<div class="aw-gift"><span>🎁 Il premio</span><b>${esc(a.prize)}</b></div>` : ''}
             ${a.note ? E(`${id}.n${i}`, esc(a.note), 'div', 'aw-note') : ''}
           </div>`).join('')}
         </div>

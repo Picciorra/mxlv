@@ -472,6 +472,7 @@
     };
 
     ognuno.late = true; // spoilera la classifica: va dopo la premiazione
-    return [numeri, catalogo, registro, andamento, confronto, mensile, merdosi, top, ognuno];
+    // 22/12: "L'andamento di ognuno" tolta, ora è la scheda del giocatore nella classifica (per rimetterla basta riaggiungere ognuno qui).
+    return [numeri, catalogo, registro, andamento, confronto, mensile, merdosi, top];
   });
 })();

@@ -179,3 +179,53 @@
 .fio-loop { position: absolute; inset: 0; background: #000; }
 .fio-loop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fio-loop-btn { position: absolute; right: 60px; bottom: 60px; z-index: 4; opacity: .85; }
+
+/* Classifica con scheda del giocatore: figurina 3D a sinistra, bento a destra (dal 22/12) */
+.prem-stage { left: 480px; right: 90px; top: 236px; bottom: 70px; }
+.prem-zone { top: -62px; left: auto; right: 0; text-align: right; font-size: 24px; }
+.pc { inset: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 34px; text-align: left; }
+.pc-fig { flex: none; width: 430px; height: 610px; display: grid; place-items: center; }
+.pc-fig .pk-stage { transform: scale(1.52); padding: 0; }
+.pc .pk-stage { opacity: 0; translate: -60px 0; }
+.pc.on .pk-stage { animation: pkIn .8s cubic-bezier(.2,1.2,.3,1) .05s both; }
+@keyframes pkIn { from { opacity: 0; translate: -60px 0; rotate: -6deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+.pc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.pc-head { display: flex; align-items: baseline; gap: 26px; min-width: 0; }
+.pc .pc-pos { font-size: 112px; flex: none; }
+.pc .pc-name { font-size: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pb { position: relative; background: var(--surface); border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 4px; min-height: 152px; opacity: 0; transform: translateY(18px); }
+.pc.on .pb { animation: pciIn .6s cubic-bezier(.2,1.2,.4,1) var(--dl) both; }
+.pb-l { font-size: 17px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
+.pb-l em { font-style: normal; letter-spacing: .06em; }
+.pb b { margin-top: auto; font-size: 66px; font-weight: 800; letter-spacing: -.045em; line-height: .95; font-variant-numeric: tabular-nums; }
+.pb small { font-size: 19px; color: var(--muted); }
+.pb-trend { grid-column: span 2; padding-bottom: 12px; }
+.pb-chart { width: 100%; height: 92px; overflow: visible; margin-top: 4px; }
+.pb-chart line { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 6; vector-effect: non-scaling-stroke; }
+.pb-chart path { fill: none; stroke: var(--muted); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.pc.on .pb-chart path { animation: pbDraw 1s ease-out .5s forwards; }
+@keyframes pbDraw { to { stroke-dashoffset: 0; } }
+.pb-chart circle { fill: var(--bg); stroke: var(--muted); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.pb-trend.t-salita path, .pb-trend.t-salita circle { stroke: var(--accent); }
+.pb-trend.t-discesa path, .pb-trend.t-discesa circle { stroke: #FF6B6B; }
+.pb-trend.t-salita em { color: var(--accent); }
+.pb-trend.t-discesa em { color: #FF8A8A; }
+.pb-years { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 26px; font-weight: 700; padding: 0 2%; }
+.pb-years span { color: var(--muted); }
+.pb-years .now { color: var(--text); }
+.pb-years small { display: block; font-size: 14px; font-weight: 500; letter-spacing: .08em; color: var(--muted); }
+.pb-story { grid-column: 1 / -1; min-height: 0; font-size: 30px; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
+.pb-story b { color: var(--accent); font-weight: 700; font-size: inherit; letter-spacing: inherit; margin: 0; }
+.pc .pc-items { justify-content: flex-start; gap: 12px; max-width: none; }
+.pc .pci { padding: 12px 20px; }
+.pc .pci-e { font-size: 34px; }
+.pc .pci-l { font-size: 26px; }
+.pc .pc-items { gap: 10px; flex-wrap: wrap; }
+.pc .pci { padding: 10px 16px; gap: 10px; border: 1.5px solid transparent; }
+.pc .pci.pre { border-color: rgba(198,242,78,.35); }
+.pc .pci.pen { border-color: rgba(255,107,107,.4); }
+.pc .pci-t { display: none; }
+.pc .pci-e { font-size: 30px; }
+.pc .pci-l { font-size: 24px; }
+.pc .pci { padding: 8px 14px; gap: 8px; } .pc .pci-e { font-size: 26px; } .pc .pci-l { font-size: 21px; }

@@ -1,0 +1,187 @@
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-style: normal; font-display: swap; src: url('../fonts/barlow-condensed-latin-800-normal.woff2') format('woff2'); }
+/* Figurina 3D dell'app (stessi materiali), usata nella classifica. Classi .pk-* per non pestare la vecchia slide "ognuno". */
+@property --rx { syntax: '<angle>'; inherits: true; initial-value: 5deg; }
+@property --ry { syntax: '<angle>'; inherits: true; initial-value: -12deg; }
+@property --ga { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --gx { syntax: '<percentage>'; inherits: true; initial-value: 30%; }
+@property --gy { syntax: '<percentage>'; inherits: true; initial-value: 20%; }
+@property --edge { syntax: '<number>'; inherits: true; initial-value: .6; }
+.pcard-wrap { --display: 'Barlow Condensed', 'Arial Narrow', sans-serif; --body: 'Geist', system-ui, sans-serif; }
+.pk-stage {
+  perspective: 1100px;
+  display: flex; justify-content: center;
+  padding: 8px 0 10px;
+  touch-action: pan-y;
+  --prizm: #5B2A86, #1E5BD8, #00A3A3, #2FB36B, #F2A900, #FF5A1F, #C2185B, #5B2A86;
+}
+.pk {
+  --rx: 5deg; --ry: -12deg; --gx: 30%; --gy: 20%; --ga: 0deg; --edge: 0.6; --flip: 0deg;
+  /* Materiale base */
+  --f-front: #FBF7EC; --f-window: #E4F3B8; --f-s1: #CFE88A; --f-s2: #D9EEA0;
+  --f-band: #1C2A10; --f-text: #FBF7EC; --f-sub: #CFE88A; --f-accent: #C6F24E;
+  --f-back: linear-gradient(160deg, #182810, #0E1709); --f-ring: #1C2A10; --f-ringtext: #E4F3B8;
+  position: relative; width: 280px; height: 392px; padding: 0; border: 0; background: transparent;
+  cursor: pointer; transform-style: preserve-3d; -webkit-tap-highlight-color: transparent;
+  transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip)));
+  font-family: var(--body); color: inherit; text-align: left;
+}
+.pk.flipped { --flip: 180deg; }
+.pk.flipping { transition: transform 0.6s cubic-bezier(.2,.75,.2,1); }
+.pk:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 16px; }
+.pk-face {
+  position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 34px 48px -18px rgba(0, 0, 0, 0.9);
+}
+.pk-abs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* La faccia nascosta sparisce davvero a metà giro: su iPhone gli effetti animati
+   (saette, fiamme) a volte ignorano il retro nascosto e si vedono attraverso. */
+.pk-front, .pk-back { transition: visibility 0s linear .1s; }
+.pk.flipped .pk-front, .pk:not(.flipped) .pk-back { visibility: hidden; }
+
+/* Materiali */
+.pk.m-oro {
+  --f-front: linear-gradient(135deg, #F8E9A8 0%, #D4A93A 38%, #FFF3BF 55%, #B8892A 100%);
+  --f-window: #FFF4CC; --f-s1: #F2D677; --f-s2: #F7E39C; --f-band: #3A2A06; --f-text: #FFF1C2; --f-sub: #F2D677; --f-accent: #FFD86B;
+  --f-back: linear-gradient(160deg, #3A2C08, #1E1604); --f-ring: #3A2A06; --f-ringtext: #FFE9A6; --glow: rgba(255, 214, 90, .85);
+}
+.pk.m-argento {
+  --f-front: linear-gradient(135deg, #F5F7F9 0%, #B9C1CB 38%, #EEF1F4 55%, #8E98A4 100%);
+  --f-window: #EEF2F6; --f-s1: #D5DCE4; --f-s2: #E2E7EE; --f-band: #1E242C; --f-text: #F4F6F8; --f-sub: #B9C3CE; --f-accent: #E3E8EE;
+  --f-back: linear-gradient(160deg, #262C34, #14181D); --f-ring: #1E242C; --f-ringtext: #E3E8EE; --glow: rgba(225, 235, 245, .8);
+}
+.pk.m-bronzo {
+  --f-front: linear-gradient(135deg, #F3C9A0 0%, #B8733F 38%, #F6D2AE 55%, #8C5328 100%);
+  --f-window: #F8E1CB; --f-s1: #EBC39C; --f-s2: #F2D3B4; --f-band: #2E1A0C; --f-text: #FBE2C8; --f-sub: #E6B68A; --f-accent: #F0A56B;
+  --f-back: linear-gradient(160deg, #33200F, #1A0F07); --f-ring: #2E1A0C; --f-ringtext: #F6D2AE; --glow: rgba(240, 150, 90, .8);
+}
+.pk.m-piccante {
+  --f-front: linear-gradient(135deg, #FF6B4A 0%, #C4161C 50%, #FF8A3D 100%);
+  --f-window: #FFE3D6; --f-s1: #FFB8A0; --f-s2: #FFCDB8; --f-band: #3A0A06; --f-text: #FFE3D6; --f-sub: #FF9C80; --f-accent: #FFB199;
+  --f-back: linear-gradient(160deg, #3A0B08, #1C0504); --f-ring: #3A0A06; --f-ringtext: #FFD0BF;
+}
+.pk.m-ruggine {
+  --f-front: radial-gradient(circle at 18% 22%, #B5642A 0 10%, transparent 11%), radial-gradient(circle at 82% 72%, #9A4E20 0 14%, transparent 15%), radial-gradient(circle at 62% 12%, #C0743A 0 6%, transparent 7%), radial-gradient(circle at 30% 80%, #8A4019 0 9%, transparent 10%), repeating-linear-gradient(115deg, rgba(0,0,0,.18) 0 2px, transparent 2px 9px), linear-gradient(135deg, #7A4020, #3E1F0E);
+  --f-window: #B89474; --f-s1: #A27C5A; --f-s2: #AC8664; --f-band: #24130A; --f-text: #E8CBA8; --f-sub: #B58A63; --f-accent: #D9A27A;
+  --f-back: radial-gradient(circle at 80% 20%, #4A2A16 0 12%, transparent 13%), radial-gradient(circle at 20% 85%, #3E2212 0 14%, transparent 15%), linear-gradient(160deg, #2A190E, #160D07);
+  --f-ring: #24130A; --f-ringtext: #D9A27A;
+}
+.pk.m-ruggine .pk-face {
+  clip-path: polygon(0% 3%, 6% 0%, 14% 2%, 22% 0%, 34% 1.5%, 46% 0%, 58% 2%, 70% 0%, 82% 1.5%, 94% 0%, 100% 4%, 98.5% 14%, 100% 26%, 98% 38%, 100% 52%, 98.5% 66%, 100% 78%, 98% 90%, 100% 97%, 92% 100%, 80% 98%, 68% 100%, 54% 98.5%, 42% 100%, 30% 98%, 18% 100%, 7% 98.5%, 0% 100%, 1.5% 88%, 0% 74%, 2% 60%, 0% 46%, 1.5% 32%, 0% 18%);
+}
+.pk.m-ruggine .pk-window .pk-photo { filter: sepia(.7) saturate(.7) contrast(.9) brightness(.92); }
+
+/* Bordo che pulsa: metalli e TOP STREAK */
+.pk.m-oro .pk-face, .pk.m-argento .pk-face, .pk.m-bronzo .pk-face { animation: figMetalGlow 1.8s ease-in-out infinite alternate; }
+.pk.top-streak .pk-face { animation: figFireGlow 1.2s ease-in-out infinite alternate; }
+@keyframes figMetalGlow {
+  0% { box-shadow: 0 0 0 2px var(--glow), 0 0 14px 2px var(--glow), 0 34px 48px -18px rgba(0,0,0,.9); }
+  100% { box-shadow: 0 0 0 2px var(--glow), 0 0 30px 8px var(--glow), 0 34px 48px -18px rgba(0,0,0,.9); }
+}
+@keyframes figFireGlow {
+  0% { box-shadow: 0 0 0 2px #FF7A1A, 0 0 26px 4px rgba(255,110,20,.55), 0 34px 48px -18px rgba(0,0,0,.9); }
+  100% { box-shadow: 0 0 0 2px #FFB020, 0 0 40px 10px rgba(255,140,30,.75), 0 34px 48px -18px rgba(0,0,0,.9); }
+}
+
+/* Fronte */
+.pk-front { background: var(--f-front); padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.pk-window { position: relative; flex-grow: 1; border-radius: 8px; background: var(--f-window); overflow: hidden; border: 2px solid var(--f-band); }
+.pk-stripe { position: absolute; left: -40px; width: 400px; transform: rotate(-24deg); }
+.pk-stripe.s1 { top: 58px; height: 54px; background: var(--f-s1); }
+.pk-stripe.s2 { top: 139px; height: 25px; background: var(--f-s2); }
+.pk-window .pk-photo { position: absolute; left: 50%; bottom: 0; width: 220px; height: 220px; margin-left: -110px; object-fit: cover; mix-blend-mode: multiply; border-radius: 0; }
+.pk-window span.pk-photo { display: flex; align-items: center; justify-content: center; font-size: 64px; color: var(--f-band); background: transparent; }
+.pk-badge {
+  position: absolute; left: 10px; top: 10px; width: 54px; height: 54px; border-radius: 999px;
+  background: var(--f-ring); color: var(--f-ringtext); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 0.9; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+.pk-badge span { font-family: var(--display); font-weight: 800; font-size: 29px; }
+.pk-badge i { font-style: normal; font-size: 12px; font-weight: 800; margin-top: 2px; }
+.pk-badge i.up { color: #3DDC84; }
+.pk-badge i.down { color: #FF6B6B; }
+.pk-tag { position: absolute; right: 10px; top: 12px; padding: 3px 8px; border-radius: 6px; background: #FF7A1A; color: #2A0E00; font-family: var(--display); font-weight: 800; font-size: 13px; letter-spacing: 0.08em; }
+.pk-band { border-radius: 6px; background: var(--f-band); color: var(--f-text); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pk-names, .pk-ar { display: flex; flex-direction: column; line-height: 1; min-width: 0; }
+.pk-ar { align-items: flex-end; flex-shrink: 0; }
+.pk-surname { font-family: var(--display); font-weight: 800; font-size: 24px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-name { font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--f-sub); text-transform: uppercase; letter-spacing: 0.06em; }
+.pk-ar span { font-family: var(--display); font-weight: 800; font-size: 29px; color: var(--f-accent); }
+.pk-ar small { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--f-sub); margin-top: 2px; }
+
+/* Ruggine: ragnatele */
+.pk-web { position: absolute; pointer-events: none; }
+.pk-web.w1 { right: 0; top: 0; width: 108px; height: 108px; opacity: .8; }
+.pk-web.w2 { left: 0; bottom: 0; width: 90px; height: 90px; transform: rotate(180deg); opacity: .7; }
+
+/* Piccante: temporale, un lampo ogni tanto */
+.pk-bolt { position: absolute; pointer-events: none; opacity: 0; animation: figStrike 5s ease-out infinite; }
+.pk-bolt.b1 { left: -6px; top: 6px; width: 103px; height: 168px; filter: drop-shadow(0 0 6px rgba(255,40,40,.85)); }
+.pk-bolt.b2 { right: -10px; top: 45px; width: 78px; height: 125px; animation-delay: 2.5s; filter: drop-shadow(0 0 5px rgba(255,40,40,.8)); }
+.pk-storm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; animation: figStrikeFlash 5s ease-out infinite; }
+.pk-storm.s1 { background: radial-gradient(circle at 35% 30%, rgba(255,240,240,.9), rgba(255,80,60,.35) 45%, transparent 75%); }
+.pk-storm.s2 { animation-delay: 2.5s; background: radial-gradient(circle at 75% 45%, rgba(255,240,240,.9), rgba(255,80,60,.35) 45%, transparent 75%); }
+@keyframes figStrike { 0%, 86% { opacity: 0; transform: translateY(-6px); } 88% { opacity: 1; transform: translateY(0); } 96% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes figStrikeFlash { 0%, 86% { opacity: 0; } 88% { opacity: .55; } 100% { opacity: 0; } }
+
+/* TOP STREAK: fiamme sul fondo */
+.pk-flames { position: absolute; left: -6px; right: -6px; bottom: -4px; height: 134px; pointer-events: none; mix-blend-mode: screen; overflow: hidden; }
+.pk-flames span { position: absolute; bottom: -34px; border-radius: 50% 50% 45% 45%; filter: blur(7px); animation: figFlick 1.1s ease-in-out infinite alternate; }
+.pk-flames .f1 { left: -10px; width: 123px; height: 134px; background: radial-gradient(circle at 50% 70%, #FFE066, #FF7A1A 45%, rgba(255,60,0,0) 70%); }
+.pk-flames .f2 { left: 78px; width: 134px; height: 168px; background: radial-gradient(circle at 50% 70%, #FFF1A0, #FF8A1A 45%, rgba(255,60,0,0) 70%); animation-delay: .35s; }
+.pk-flames .f3 { left: 180px; width: 123px; height: 140px; background: radial-gradient(circle at 50% 70%, #FFE066, #FF6A10 45%, rgba(255,60,0,0) 70%); animation-delay: .7s; }
+@keyframes figFlick { 0% { transform: translateY(0) scaleY(1); opacity: .85; } 50% { transform: translateY(-14px) scaleY(1.25); opacity: 1; } 100% { transform: translateY(-4px) scaleY(.9); opacity: .75; } }
+
+/* Riflesso che segue l'inclinazione, diverso per ogni materiale */
+.pk-sheen {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge;
+  opacity: calc(0.12 + var(--edge) * 0.35);
+  background: linear-gradient(calc(105deg + var(--ga)), transparent 18%, var(--prizm), transparent 82%);
+  background-size: 220% 100%; background-position: var(--gx) 50%;
+}
+.m-oro .pk-sheen {
+  opacity: calc(0.35 + var(--edge) * 0.5);
+  background: linear-gradient(calc(110deg + var(--ga) * 1.15), transparent 15%, #FF8FB1, #FFD23F, #C6F24E, #4EE0C8, #7AA7FF, #B9A6FF, transparent 85%);
+  background-size: 240% 100%; background-position: var(--gx) 50%;
+}
+.m-argento .pk-sheen, .m-bronzo .pk-sheen { mix-blend-mode: overlay; opacity: calc(0.4 + var(--edge) * 0.5); background-size: auto; }
+.m-argento .pk-sheen {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    linear-gradient(calc(115deg + var(--ga)), transparent 30%, rgba(255,255,255,.95) calc(42% + var(--gy) * 0.15), transparent 60%);
+}
+.m-bronzo .pk-sheen {
+  background: linear-gradient(calc(115deg + var(--ga)), transparent 30%, rgba(255,220,180,.95) calc(42% + var(--gy) * 0.15), transparent 60%);
+}
+.m-piccante .pk-sheen {
+  mix-blend-mode: screen; opacity: calc(0.25 + var(--edge) * 0.6); background-size: auto;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,60,40,.85), rgba(255,0,0,0) 38%),
+    linear-gradient(calc(115deg + var(--ga)), transparent 35%, rgba(255,120,90,.6) 48%, transparent 60%);
+}
+.m-ruggine .pk-sheen {
+  mix-blend-mode: soft-light; opacity: calc(0.35 + var(--edge) * 0.45); background-size: auto;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,210,160,.8), transparent 40%);
+}
+
+/* Lampo quando si gira */
+.pk-flash {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: linear-gradient(100deg, transparent 0%, var(--prizm), transparent 100%);
+  background-size: 300% 100%; filter: saturate(1.4);
+}
+.pk-flash.go { animation: figLens 0.7s ease-out 1 both; }
+@keyframes figLens {
+  0% { opacity: 0; background-position: 0% 50%; }
+  35% { opacity: 0.95; }
+  65% { opacity: 0.95; }
+  100% { opacity: 0; background-position: 100% 50%; }
+}
+
+/* Senza accelerometro: la carta oscilla da sola */
+.pk { cursor: default; animation: pkIdle 7s ease-in-out infinite alternate; }
+@keyframes pkIdle {
+  0% { --rx: 9deg; --ry: -20deg; --ga: -12deg; --gx: 12%; --gy: 15%; --edge: .9; }
+  50% { --rx: -3deg; --ry: 4deg; --ga: 6deg; --gx: 55%; --gy: 45%; --edge: .25; }
+  100% { --rx: 7deg; --ry: 20deg; --ga: 14deg; --gx: 88%; --gy: 70%; --edge: .9; }
+}

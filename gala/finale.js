@@ -287,14 +287,74 @@
       { pos: 2, p: 'Davide Molinaro', zona: 'podio', song: 'invincible', items: [['🥈', 'Premio', 'Medaglia'], ['🍽️', 'Premio', 'Una cena del mercoledì offerta'], ['🟠', 'Premio', 'Una giustificazione']] },
       { pos: 1, p: 'Giacomo Tacconi', zona: 'podio', items: [['🏆', 'Premio', 'La coppa'], ['👕', 'Premio', 'La maglietta del campione'], ['💀', 'Premio', 'Il malus del campione'], ['🟠', 'Premio', 'Una giustificazione']] }
     ];
+    // Scheda di ogni giocatore (dati del registro 2026): figurina 3D dell'app + bento con andamento e numeri.
+    const SCHEDA = {
+      'Gianluca Brunello': { ar: 52.2, pr: 24, st: 10, ch: 2, y: [7, 7, 10], t: 'Dallo sciopero all\'ultimo posto: <b>da 7° a 10°</b>.' },
+      'Cesare Zanichelli': { ar: 61.4, pr: 27, st: 15, ch: 4, y: [9, 9, 9], t: 'Stessa posizione del 2025 e la <b>seconda striscia più lunga</b> dell\'anno.' },
+      'Filippo Fontanesi': { ar: 66.7, pr: 30, st: 9, ch: 4, y: [6, 10, 8], t: 'Il riscatto: <b>da squalo 2025 a 8°</b>.' },
+      'Fabrizio Fontana': { ar: 77.5, pr: 31, st: 10, ch: 5, y: [8, 4, 7], t: 'Il re delle trasferte: <b>6 ✈️ per lavoro</b>.' },
+      'Mattia Piccinelli': { ar: 79.5, pr: 35, st: 12, ch: 5, y: [4, 5, 6], t: '<b>5 chiamate</b>: il più generoso dell\'anno, a pari merito con Fabrizio.' },
+      'Simone Biondo': { ar: 79.5, pr: 35, st: 13, ch: 3, y: [1, 6, 5], t: 'Campione 2024, poi 6°. Quest\'anno <b>risale al 5°</b>.' },
+      'Lorenzo Vaccari': { ar: 80.5, pr: 33, st: 8, ch: 1, y: [2, 1, 4], t: 'La maledizione del campione: <b>da 1° a 4°</b>.' },
+      'Elia Salardi': { ar: 84.1, pr: 37, st: 10, ch: 2, y: [5, 8, 3], t: 'Il salto dell\'anno: <b>da 8° a 3°</b>.' },
+      'Davide Molinaro': { ar: 88.9, pr: 40, st: 12, ch: 2, y: [3, 3, 2], t: 'Sempre sul podio: <b>3°, 3°, 2°</b>.' },
+      'Giacomo Tacconi': { ar: 97.8, pr: 45, st: 23, ch: 4, y: [null, 2, 1], t: 'Da 2° a 1°, <b>una sola assenza</b> in tutto l\'anno.' }
+    };
+    const GIOCATE = 45;
+    const pct = (v) => String(v).replace('.', ',') + '%';
+    const MAT = (pos) => (pos === 1 ? 'oro' : pos === 2 ? 'argento' : pos === 3 ? 'bronzo' : pos === 10 ? 'ruggine' : pos === 9 ? 'piccante' : 'base');
+    const WEB = (paths) => `<g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="0.8"><path d="M100 0 L0 0 M100 0 L8 38 M100 0 L34 70 M100 0 L66 92 M100 0 L100 100"></path>${paths}</g>`;
+    const figura = (r) => {
+      const x = SCHEDA[r.p]; const [nome, ...cg] = r.p.split(' '); const mat = MAT(r.pos);
+      const rust = mat === 'ruggine'; const storm = mat === 'piccante';
+      const photo = avatar(r.p).replace('<img ', '<img class="pk-photo" ').replace('class=&quot;initials&quot;', 'class=&quot;initials pk-photo&quot;');
+      return `<div class="pk-stage"><div class="pk m-${mat}"><div class="pk-face pk-front">
+        <div class="pk-window"><span class="pk-stripe s1"></span><span class="pk-stripe s2"></span>
+          ${rust ? '<svg class="pk-abs" viewBox="0 0 100 100" preserveAspectRatio="none" style="opacity:.18"><path d="M8 78 C 30 70, 40 52, 52 30 C 58 46, 70 62, 92 74 Z" fill="#2A170B"></path></svg>' : ''}
+          ${storm ? '<svg class="pk-bolt b1" viewBox="0 0 100 160"><path d="M58 0 L20 82 L46 82 L30 160 L84 58 L56 58 L74 0 Z" fill="#E3121B" stroke="#7A0005" stroke-width="2"></path></svg><svg class="pk-bolt b2" viewBox="0 0 100 160"><path d="M42 0 L80 82 L54 82 L70 160 L16 58 L44 58 L26 0 Z" fill="#FF3B30" stroke="#7A0005" stroke-width="2"></path></svg><span class="pk-storm s1"></span><span class="pk-storm s2"></span>' : ''}
+          ${photo}
+          ${rust ? `<svg class="pk-web w1" viewBox="0 0 100 100">${WEB('<path d="M78 0 Q82 10 92 9 Q96 16 100 22"></path><path d="M54 0 Q60 14 72 18 Q80 30 90 36 Q96 44 100 46"></path><path d="M30 0 Q40 18 52 28 Q60 44 76 54 Q86 66 100 70"></path>')}</svg>` : ''}
+          <div class="pk-badge"><span>${r.pos}°</span></div>
+        </div>
+        <div class="pk-band"><div class="pk-names"><span class="pk-surname">${esc(cg.join(' ') || nome)}</span><span class="pk-name">${esc(cg.length ? nome : '')}</span></div><div class="pk-ar"><span>${x ? pct(x.ar) : ''}</span><small>${x ? x.pr : ''} PRESENZE</small></div></div>
+        ${rust ? `<svg class="pk-web w2" viewBox="0 0 100 100">${WEB('<path d="M70 0 Q76 14 88 16 Q94 24 100 30"></path><path d="M40 0 Q50 20 64 30 Q76 46 100 56"></path>')}</svg>` : ''}
+        <span class="pk-sheen"></span>
+      </div></div></div>`;
+    };
+    const ANNI3 = [2024, 2025, 2026];
+    const andamento = (y) => {
+      const X = [70, 270, 470]; const Y = (v) => 18 + (v - 1) * (104 / 9);
+      const pts = y.map((v, k) => (v == null ? null : [X[k], Y(v)])).filter(Boolean);
+      const tr = y[1] == null ? 'stabile' : y[2] < y[1] ? 'salita' : y[2] > y[1] ? 'discesa' : 'stabile';
+      return { tr, svg: `<svg class="pb-chart" viewBox="0 0 540 140" preserveAspectRatio="none">
+        <line x1="30" x2="510" y1="${Y(1)}" y2="${Y(1)}"/><line x1="30" x2="510" y1="${Y(10)}" y2="${Y(10)}"/>
+        <path d="${pts.map((q, k) => `${k ? 'L' : 'M'}${q[0]},${q[1]}`).join(' ')}" pathLength="100"/>
+        ${pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="9"/>`).join('')}
+      </svg><div class="pb-years">${y.map((v, k) => `<span${k === 2 ? ' class="now"' : ''}><small>${ANNI3[k]}</small>${v == null ? '–' : v + '°'}</span>`).join('')}</div>` };
+    };
+    const TREND = { salita: '▲ In salita', discesa: '▼ In discesa', stabile: '● Costante' };
+    const bento = (r) => {
+      const x = SCHEDA[r.p]; if (!x) return '';
+      const a = andamento(x.y); const k = CLASSIFICA.indexOf(r);
+      return `<div class="pc-bento">
+        <div class="pb pb-trend t-${a.tr}" style="--dl:.25s"><span class="pb-l">Andamento in classifica <em>${TREND[a.tr]}</em></span>${a.svg}</div>
+        <div class="pb" style="--dl:.4s"><span class="pb-l">A.R. 2026</span><b>${pct(x.ar)}</b></div>
+        <div class="pb" style="--dl:.55s"><span class="pb-l">✅ Presenze</span><b>${x.pr}</b><small>su ${GIOCATE} serate</small></div>
+        <div class="pb" style="--dl:.7s"><span class="pb-l">🔥 Striscia migliore</span><b>${x.st}</b><small>mercoledì di fila</small></div>
+        <div class="pb" style="--dl:.85s"><span class="pb-l">📞 Chiamate fatte</span><b>${x.ch}</b><small>nel 2026</small></div>
+        <div class="pb pb-story" style="--dl:1s">${E(`premiazione.t${k}`, x.t, 'span')}</div>
+      </div>`;
+    };
     // La classifica in due tempi: dal 10° al 4°, poi (dopo "Spegnete le luci") 3° e 2°.
     // Il primo ha una slide tutta sua, al buio, con FE!N.
     const ladder = (upto) => `<div class="prem-ladder">${[...CLASSIFICA].reverse().map((r) => `<div class="pl z-${r.zona}${CLASSIFICA.indexOf(r) < upto ? ' show' : ''}" data-pos="${r.pos}"><b>${r.pos}°</b><span class="pl-f">${avatar(r.p)}</span><span class="pl-n">${esc(first(r.p))}</span></div>`).join('')}</div>`;
     const card = (r, i) => `<div class="pc z-${r.zona}" data-k="${i}">
-            <div class="pc-pos">${r.pos}°</div>
-            <div class="pc-face">${avatar(r.p)}</div>
-            <div class="pc-name">${esc(r.p)}</div>
-            ${r.items ? `<div class="pc-items">${r.items.map(([e, t, l], j) => `<div class="pci ${t === 'Penitenza' ? 'pen' : 'pre'}" style="--dl:${0.9 + j * 0.45}s"><span class="pci-e">${e}</span><span class="pci-t">${t}</span>${E(`premiazione.i${CLASSIFICA.indexOf(r)}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div>` : ''}
+            <div class="pc-fig pcard-wrap">${figura(r)}</div>
+            <div class="pc-info">
+              <div class="pc-head"><div class="pc-pos">${r.pos}°</div><div class="pc-name">${esc(r.p)}</div></div>
+              ${bento(r)}
+              ${r.items ? `<div class="pc-items">${r.items.map(([e, t, l], j) => `<div class="pci ${t === 'Penitenza' ? 'pen' : 'pre'}" style="--dl:${1.3 + j * 0.35}s"><span class="pci-e">${e}</span><span class="pci-t">${t}</span>${E(`premiazione.i${CLASSIFICA.indexOf(r)}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div>` : ''}
+            </div>
           </div>`;
     const tappa = (id, title, eyebrow, h2, from, to) => {
       const part = CLASSIFICA.slice(from, to);

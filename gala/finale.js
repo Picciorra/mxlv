@@ -353,7 +353,7 @@
             <div class="pc-info">
               <div class="pc-head"><div class="pc-pos">${r.pos}°</div><div class="pc-name">${esc(r.p)}</div></div>
               ${bento(r)}
-              ${r.items ? `<div class="pc-items">${r.items.map(([e, t, l], j) => `<div class="pci ${t === 'Penitenza' ? 'pen' : 'pre'}" style="--dl:${1.3 + j * 0.35}s"><span class="pci-e">${e}</span><span class="pci-t">${t}</span>${E(`premiazione.i${CLASSIFICA.indexOf(r)}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div>` : ''}
+              ${r.items ? `<div class="pb pb-prize" style="--dl:1.2s"><span class="pb-l">🎁 ${r.items.length > 1 ? 'I suoi premi' : 'Il suo premio'}</span><div class="pc-items">${r.items.map(([e, t, l], j) => `<div class="pci ${t === 'Penitenza' ? 'pen' : 'pre'}" style="--dl:${1.45 + j * 0.3}s"><span class="pci-e">${e}</span>${E(`premiazione.i${CLASSIFICA.indexOf(r)}_${j}`, esc(l), 'span', 'pci-l')}</div>`).join('')}</div></div>` : ''}
             </div>
           </div>`;
     const tappa = (id, title, eyebrow, h2, from, to) => {

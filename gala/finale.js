@@ -407,6 +407,8 @@
     function boom(el) {
       if (el.classList.contains('lit')) return;
       el.classList.add('lit');
+      // il procione che balla parte solo alla rivelazione (muto: sotto c'è FE!N)
+      el.querySelectorAll('video.win-dance').forEach((v, i) => { v.currentTime = i ? 2 : 0; v.play().catch(() => {}); });
       if (!jingles.playing('fein')) fx().fanfare();
       const cv = el.querySelector('canvas.win-fx'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const ctx = cv.getContext('2d'); const cols = ['#C6F24E', '#F3F5F7', '#E8C15A', '#FF8A3D', '#3DDC84'];
@@ -433,6 +435,8 @@
       render: () => `<div class="win">
         <canvas class="win-fx" width="1920" height="1080"></canvas>
         <div class="win-flash"></div>
+        <video class="win-dance l" data-bg src="gala/media/ballo.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <video class="win-dance r" data-bg src="gala/media/ballo.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
         <div class="win-wait">${E('primo.attesa', 'And the winner is...', 'div', 'win-q')}</div>
         <div class="win-show">
           <div class="win-rays" aria-hidden="true"></div>
@@ -444,7 +448,7 @@
         </div>
       </div>`,
       onEnter: (el, step) => {
-        if (step >= 1) { el.classList.add('lit'); return; }
+        if (step >= 1) { boom(el); return; }
         jingles.play('fein').then((ok) => {
           if (!ok) return; // senza canzone si rivela al clic
           const iv = setInterval(() => {
@@ -454,7 +458,7 @@
         });
       },
       onStep: (el, step) => { if (step >= 1) boom(el); },
-      onLeave: () => jingles.stop('fein')
+      onLeave: (el) => { jingles.stop('fein'); if (el) el.querySelectorAll('video.win-dance').forEach((v) => v.pause()); }
     };
 
     // ---------------------------------------------------------------

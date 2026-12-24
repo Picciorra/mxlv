@@ -844,9 +844,11 @@
   const pinEl = document.getElementById('pin');
   const msg = document.getElementById('start-msg');
   const goBtn = document.getElementById('start-go');
-  pinEl.value = store.get(PIN_STORE);
+  pinEl.value = ''; // il PIN non si precompila: va scritto ogni volta
 
+  // Senza PIN giusto la presentazione non parte: non c'è più "Continua senza collegamento".
   async function begin(withPin) {
+    if (!withPin) return;
     goBtn.disabled = true;
     msg.classList.remove('err');
     if (withPin) {
@@ -856,7 +858,7 @@
       try { ok = await checkPin(pin); } catch (e) { ok = false; }
       if (!ok) {
         goBtn.disabled = false;
-        msg.textContent = 'PIN sbagliato o connessione assente. Riprova, oppure continua senza collegamento.';
+        msg.textContent = 'PIN sbagliato o connessione assente. Riprova.';
         msg.classList.add('err');
         return;
       }
@@ -907,5 +909,4 @@
   document.getElementById('taken-go').addEventListener('click', claim);
   goBtn.addEventListener('click', () => begin(true));
   pinEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') begin(true); });
-  document.getElementById('start-skip').addEventListener('click', () => begin(false));
 })();

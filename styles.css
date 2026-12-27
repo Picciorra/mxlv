@@ -309,8 +309,6 @@ main { display: flex; flex-direction: column; gap: 18px; }
 .end-rule span { color: var(--text-2); }
 .end-group.quiet .end-rule b { color: var(--text-2); }
 .end-group.quiet .end-rule span { color: var(--muted); }
-.end-rec { padding: 14px; gap: 6px; }
-.end-rec .small { color: var(--text-2); }
 .end-next { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
 .end-next h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; text-transform: uppercase; color: var(--accent); }
 .end-next p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }

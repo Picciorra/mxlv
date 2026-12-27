@@ -281,17 +281,106 @@ function nightCard(n) {
   </a>`;
 }
 
+// =====================================================================
+// Vista: Stagione chiusa (al posto di Prossimo mercoledì)
+// Si accende da sola quando nel registro non resta nessuna serata da giocare
+// e si spegne da sola appena il foglio contiene i mercoledì della stagione nuova.
+// =====================================================================
+
+// Annullata nel registro: tutti 🚫, oppure "Annullato" scritto al posto dell'attività.
+const isOff = (n) => n.cancelled || /^annullat/i.test(n.activity);
+const seasonOver = (nights, idx) => nights.slice(idx).every(isOff);
+
+// Esiti del Gran Galà del 23/12/2026: non stanno nel foglio, quindi sono scritti qui.
+// Si vedono solo quando la stagione chiusa è quella indicata in "year".
+const GALA_ESITI = {
+  year: 2026,
+  premi: [
+    { p: 'Giacomo Tacconi', items: [['🟠', '1 bonus'], ['💀', 'Malus del Campione: trasforma una ✅ in assenza']] },
+    { p: 'Davide Molinaro', items: [['🟠', '1 bonus'], ['🍽️', 'Una cena del mercoledì offerta']] },
+    { p: 'Elia Salardi', items: [['🟠', '1 bonus']] },
+    { p: 'Gianluca Brunello', items: [['🟠', '2 bonus per la Top chiamata: Basket @Corlo Arena']] }
+  ],
+  cambia: [
+    ['Ritardo', 'Massimo 15 minuti, poi è ❌. Nel 2026 erano 20.'],
+    ['Durata minima', 'Quanto devi restare perché valga ✅ lo decide chi chiama.'],
+    ['Presente ma non giochi', 'Vale ✅ solo con un motivo di salute.'],
+    ['Chi si ritira', 'Esce e si prende una penitenza personalizzata scelta dal gruppo.'],
+    ['Chi vince l\'attività', 'Conta anche quello, con un premio a parte.']
+  ],
+  resta: [
+    ['Mister X', 'Non conta per arrivare a 3: contano solo i Rembrandts.'],
+    ['Malattia', 'Nessuna emoji nuova: vale solo 🚑.'],
+    ['Sveglia presto per lavoro', 'Non vale ✈️: è ❌.']
+  ]
+};
+
+function galaEsitiHTML(year) {
+  const g = GALA_ESITI;
+  if (g.year !== year) return '';
+  const people = (list) => list.map((x) => `<div class="end-prize">
+          ${avatar(x.p)}
+          <div class="who"><span class="name">${esc(x.p)}</span>${x.items.map(([e, t]) => `<span class="end-item"><span aria-hidden="true">${e}</span><span>${esc(t)}</span></span>`).join('')}</div>
+        </div>`).join('');
+  const rules = (list) => list.map(([t, d]) => `<div class="end-rule"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('');
+  return `
+    <section class="section">
+      <h2 class="section-title">Bonus e malus per il ${year + 1}</h2>
+      <div class="card end-group">${people(g.premi)}</div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Regolamento ${year + 1}: cosa cambia</h2>
+      <div class="card end-group">${rules(g.cambia)}</div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Votato, ma resta com'era</h2>
+      <div class="card end-group quiet">${rules(g.resta)}</div>
+    </section>`;
+}
+
+function renderFineStagione(data) {
+  const ps = data.players;
+  const year = data.nights.length ? data.nights[data.nights.length - 1].y : new Date().getFullYear();
+  const win = ps[0];
+  const shark = ps.length > 3 ? ps[ps.length - 1] : null;
+  const presenze = (p) => num(stat(data, p.name, 'Presenze')) ?? num(p.present);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const winAbs = win ? num(win.absent) : null;
+
+  $content.innerHTML = `
+    <div class="title-block"><h1>Stagione ${year} chiusa</h1><p class="muted">Che tu vinca o che tu perda, il mercoledì nessuno scherza.</p></div>
+
+    ${win ? `<section class="end-top" aria-label="Vincitore e squalo marcio">
+      <a class="card end-win" href="#profilo/${slug(win.name)}">
+        ${avatar(win.name)}
+        <span class="end-tag">Campione ${year}</span>
+        <span class="end-name">${esc(win.name)}</span>
+        <span class="end-ar">${esc(win.ar)}</span>
+        <span class="end-sub">${plural(presenze(win), 'presenza', 'presenze')}${winAbs === null ? '' : ` · ${winAbs === 1 ? 'una sola assenza' : plural(winAbs, 'assenza', 'assenze')}`}</span>
+      </a>
+      ${shark ? `<a class="card end-shark" href="#profilo/${slug(shark.name)}">
+        ${avatar(shark.name)}
+        <div class="who"><span class="label">Squalo marcio</span><span class="caller-name">${esc(shark.name)}</span></div>
+        <span class="end-fish" aria-hidden="true">🦈</span>
+      </a>` : ''}
+    </section>` : ''}
+
+    ${galaEsitiHTML(year)}
+
+    <section class="card end-next">
+      <h2>Il ${year + 1} sta arrivando</h2>
+      <p>Il nuovo gioco è in preparazione. Appena è pronto, qui torna il prossimo mercoledì.</p>
+    </section>`;
+}
+
 function renderMercoledi(data) {
   const now = new Date();
   const nights = data.nights;
   const idx = nextIndex(nights);
 
-  if (idx >= nights.length) {
-    $content.innerHTML = `
-      <div class="title-block"><h1>Prossimo mercoledì</h1></div>
-      <div class="note">La stagione 2026 è finita. Ci vediamo alla prossima!</div>`;
-    return;
-  }
+  if (seasonOver(nights, idx)) { renderFineStagione(data); return; }
 
   const next = nights[idx];
   const start = startOf(next);
